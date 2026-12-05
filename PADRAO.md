@@ -11,11 +11,14 @@ Versão 2, de 05/12/2026. Status: **aguardando confirmação**. Nenhum código d
 
 ## 1. Separação de funções (slide "A Regra de Ouro")
 
+O projeto tem **só 3 pastas**: `frontend/` (com `html/`, `css/`, `javascript/` e `imagens/`), `backend/` (com `php/`) e `bd/`. A separação entre processamento e acesso a dados dentro de `backend/php/` aparece no nome dos arquivos.
+
 | Camada | Onde fica | O que faz |
 |---|---|---|
-| Frontend | `index.html`, `cliente.html`, `painel.html`, `style.css`, `js/` | Telas. Fala com o PHP por `fetch` e com o Firebase pelo SDK. Nunca acessa o MySQL. |
-| Backend | `api/` | Recebe o pedido, confere quem é o usuário e o perfil dele, chama o acesso a dados e devolve JSON. |
-| Acesso a dados | `src/` | Conexão PDO e funções com o SQL. Só o PHP chega no MySQL. |
+| Interface | `frontend/html`, `frontend/css`, `frontend/javascript`, `frontend/imagens` | Telas, estilo e o JavaScript que roda no navegador. Fala com o PHP por `fetch` e com o Firebase pelo SDK. Nunca acessa o MySQL. |
+| Processamento | `backend/php/`: `areas.php`, `usuarios.php`, `solicitacoes.php`, `solicitacao.php`, `status.php` | Recebe o pedido, confere quem é o usuário e o perfil dele, chama o acesso a dados e devolve JSON. Não escreve SQL. |
+| Acesso a dados | `backend/php/`: `conexao.php`, `dados_usuarios.php`, `dados_solicitacoes.php` | Conexão PDO e funções com o SQL. Não lê `$_GET` nem `$_POST`. |
+| Bancos | `bd/` | Script do MySQL e regras do Firestore. |
 | Firebase | Direto do JavaScript | Login (Authentication) e chat em tempo real (Firestore), protegidos pelas Security Rules. |
 
 ## 2. JavaScript
@@ -30,7 +33,7 @@ Segue o slide "A Ponte Frontend-Backend" e as atividades 08 a 10:
 Buscar dados (GET), igual ao slide:
 
 ```js
-fetch('api/solicitacoes.php?uid=' + usuario.uid)
+fetch('../../backend/php/solicitacoes.php?uid=' + usuario.uid)
   .then(resp => resp.json())
   .then(dados => {
     // mostra os casos na tabela
@@ -41,7 +44,7 @@ fetch('api/solicitacoes.php?uid=' + usuario.uid)
 Enviar dados (POST), o mesmo formato com `method`, `headers` e `body`:
 
 ```js
-fetch('api/solicitacoes.php', {
+fetch('../../backend/php/solicitacoes.php', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ uid: usuario.uid, area_id: area, descricao: relato, urgencia: urgencia })
@@ -57,15 +60,15 @@ fetch('api/solicitacoes.php', {
   .catch(() => mostrarErro('Sem conexão com o servidor.'));
 ```
 
-- Caminho relativo (`api/...`) em vez de `/api/...` do slide, para funcionar também numa subpasta do XAMPP.
+- Caminho relativo (`../../backend/php/...`) em vez de `/api/...` do slide, para funcionar também numa subpasta do XAMPP. O caminho é contado a partir da página HTML (`frontend/html/`), não do arquivo JS.
 - O Firebase também é usado com `.then` (`signInWithEmailAndPassword(...).then(...)`) e com `onSnapshot` para o tempo real. Isso responde à pergunta do slide do Firebase: os métodos são assíncronos, então a tela não congela.
-- O carregamento pelo CDN (link do enunciado) exige `<script type="module">`. Cada página carrega um único script, que importa o `js/firebase.js`.
+- O carregamento pelo CDN (link do enunciado) exige `<script type="module">`. Cada página carrega um único script, que importa o `firebase.js`.
 
 ## 3. PHP e PDO
 
 Segue o slide "O Backend (Ex: PHP + PDO)": procedural, sem classes, sem bibliotecas.
 
-`src/conexao.php` (fica fora do Git; no repositório vai o `conexao.exemplo.php` sem a senha):
+`backend/php/conexao.php` (fica fora do Git; no repositório vai o `conexao.exemplo.php` sem a senha):
 
 ```php
 <?php
@@ -73,7 +76,7 @@ $pdo = new PDO("mysql:host=localhost;dbname=kalus;charset=utf8mb4", "root", "");
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 ```
 
-`src/solicitacoes.php` (só SQL, em funções):
+`backend/php/dados_solicitacoes.php` (só SQL, em funções):
 
 ```php
 <?php
@@ -88,13 +91,13 @@ function listarCasosDoCliente($pdo, $clienteId) {
 }
 ```
 
-`api/solicitacoes.php` (recebe, confere e responde):
+`backend/php/solicitacoes.php` (recebe, confere e responde):
 
 ```php
 <?php
-require '../src/conexao.php';
-require '../src/usuarios.php';
-require '../src/solicitacoes.php';
+require 'conexao.php';
+require 'dados_usuarios.php';
+require 'dados_solicitacoes.php';
 
 header('Content-Type: application/json');
 
@@ -147,7 +150,7 @@ service cloud.firestore {
 }
 ```
 
-Uma cópia fica no arquivo `firestore.rules` do repositório, para o professor ler. O aviso de mudança de situação é uma mensagem automática que o painel grava no chat ("Sua solicitação nº 12 passou para Em análise").
+Uma cópia fica no arquivo `bd/firestore.rules`, para o professor ler. O aviso de mudança de situação é uma mensagem automática que o painel grava no chat ("Sua solicitação nº 12 passou para Em análise").
 
 ## 6. Escopo
 
@@ -166,7 +169,7 @@ Fora: perguntas frequentes, indicadores, envio de arquivos, "Esqueci a senha", o
 
 Quatro tabelas do `Plataforma.md` (seção 6.2), sem a tabela `faq`: `usuarios`, `areas_direito`, `solicitacoes` e `historico_status`, com as chaves estrangeiras.
 
-Tudo num único arquivo, `sql/banco.sql`, com a estrutura e os dados iniciais:
+Tudo num único arquivo, `bd/banco.sql`, com a estrutura e os dados iniciais:
 - as 5 áreas;
 - 2 usuários de teste (cliente e atendente);
 - 3 solicitações fictícias, para a fila e a lista de casos não abrirem vazias.
@@ -175,30 +178,39 @@ Tudo num único arquivo, `sql/banco.sql`, com a estrutura e os dados iniciais:
 
 ```
 AtividadeFinal-ProjetoKamillyOliveira/
-├── index.html              entrar e criar conta
-├── cliente.html            casos, nova solicitação, detalhe e chat
-├── painel.html             fila, filtros, mudar situação e chat
-├── style.css               variáveis e classes do Design.md
-├── img/logo.jpg            logo comprimida (a Freehostia aceita até 500 KB por arquivo)
-├── js/
-│   ├── firebase.js         configuração, Auth e Firestore
-│   ├── chat.js             ouvir e enviar mensagens
-│   ├── entrar.js
-│   ├── cliente.js
-│   └── painel.js
-├── api/
-│   ├── usuarios.php        POST cria o usuário, GET devolve nome e perfil
-│   ├── solicitacoes.php    GET lista (cliente: as suas; atendente: a fila), POST cria
-│   ├── solicitacao.php     GET detalhe com histórico
-│   └── status.php          POST muda a situação (só atendente)
-├── src/
-│   ├── conexao.php         fora do Git
-│   ├── conexao.exemplo.php
-│   ├── usuarios.php
-│   └── solicitacoes.php
-├── sql/banco.sql
-├── firestore.rules
-└── README.md
+├── index.html                     só redireciona para frontend/html/index.html
+├── README.md
+├── frontend/
+│   ├── html/
+│   │   ├── index.html             entrar e criar conta
+│   │   ├── cliente.html           casos, nova solicitação, detalhe e chat
+│   │   └── painel.html            fila, filtros, mudar situação e chat
+│   ├── css/
+│   │   └── style.css              variáveis e classes do Design.md
+│   ├── javascript/
+│   │   ├── firebase.js            configuração, Auth e Firestore
+│   │   ├── chat.js                ouvir e enviar mensagens
+│   │   ├── entrar.js
+│   │   ├── cliente.js
+│   │   └── painel.js
+│   └── imagens/
+│       ├── logo.png               logo completa, fundo transparente
+│       ├── logo-negativa.png      para as faixas pretas
+│       └── logo-nome.png          só a palavra KALUS, para o cabeçalho
+├── backend/
+│   └── php/
+│       ├── conexao.php            fora do Git
+│       ├── conexao.exemplo.php
+│       ├── dados_usuarios.php     acesso a dados
+│       ├── dados_solicitacoes.php acesso a dados
+│       ├── areas.php              GET lista as áreas (também é a rota de teste)
+│       ├── usuarios.php           POST cria o usuário, GET devolve nome e perfil
+│       ├── solicitacoes.php       GET lista (cliente: as suas; atendente: a fila), POST cria
+│       ├── solicitacao.php        GET detalhe com histórico
+│       └── status.php             POST muda a situação (só atendente)
+└── bd/
+    ├── banco.sql              estrutura e dados iniciais do MySQL
+    └── firestore.rules        regras de segurança do Firestore
 ```
 
 ## 9. Visual
@@ -220,17 +232,20 @@ O README traz:
 - o link do site na Freehostia;
 - as contas de teste (cliente e atendente, com senha);
 - um roteiro de 2 minutos: entrar como cliente e abrir um caso; numa janela anônima, entrar como atendente, assumir o caso e mudar a situação; ver a mensagem chegar na hora;
-- como rodar no XAMPP: importar `sql/banco.sql`, copiar `conexao.exemplo.php` para `conexao.php` e abrir `localhost`.
+- como rodar no XAMPP: importar `bd/banco.sql`, copiar `backend/php/conexao.exemplo.php` para `backend/php/conexao.php` e abrir `localhost`.
 
 ## 11. Freehostia: conferir no dia 1
 
 - **Limites do plano grátis:** 1 banco MySQL de 10 MB, 250 MB de disco, 500 KB por arquivo e, segundo análises de terceiros, sem conexões de saída.
-- **Versão do PHP e do MySQL:** confirmar no painel e rodar o `banco.sql` logo de cara.
+- **Versão do PHP e do MySQL:** confirmar no painel e rodar o `bd/banco.sql` logo de cara.
 - **Login do Firebase no site publicado:** testar cedo. O domínio da Freehostia precisa estar na lista de domínios autorizados do Firebase, e o site grátis talvez não tenha HTTPS.
 
 ## 12. Decisões fechadas
 
 - Padrão: slides do professor, depois as atividades de `web1`.
+- Só 3 pastas: `frontend/` (html, css, javascript e imagens), `backend/` (php) e `bd/`.
+- Logo: 3 versões geradas a partir do arquivo original (principal, negativa e só a palavra), com fundo transparente e menos de 70 KB cada.
+- Commit e push ficam com você; eu só sugiro a mensagem e os comandos.
 - Portal de presente para a Kamilly, que está se formando e não tem escritório: todos os dados são fictícios.
 - Comentários curtos em português onde o código não for óbvio, como nos slides e no AGENTS.md.
 - Situação "Aguardando você" aparece na etapa "Em análise" da linha de situação.
