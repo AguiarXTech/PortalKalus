@@ -68,7 +68,7 @@ function criarSolicitacao($pdo, $clienteId, $areaId, $titulo, $descricao, $urgen
 }
 
 function buscarSolicitacao($pdo, $id) {
-    $stmt = $pdo->prepare("SELECT s.id, s.cliente_id, s.titulo, s.descricao, s.urgencia, s.status,
+    $stmt = $pdo->prepare("SELECT s.id, s.cliente_id, s.responsavel_id, s.titulo, s.descricao, s.urgencia, s.status,
                                   s.proximo_passo, s.criado_em, a.nome AS area,
                                   c.nome AS cliente, c.telefone, r.nome AS responsavel
                              FROM solicitacoes s
@@ -88,4 +88,30 @@ function listarHistorico($pdo, $solicitacaoId) {
                          ORDER BY h.criado_em DESC, h.id DESC");
     $stmt->execute([$solicitacaoId]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// A solicitação e o histórico mudam juntos: se um falhar, o rollBack desfaz o outro
+function mudarSituacao($pdo, $id, $statusNovo, $proximoPasso, $atendenteId, $observacao) {
+    $pdo->beginTransaction();
+    try {
+        // FOR UPDATE trava a linha até o commit, para dois atendentes não salvarem ao mesmo tempo
+        $atual = $pdo->prepare("SELECT status FROM solicitacoes WHERE id = ? FOR UPDATE");
+        $atual->execute([$id]);
+        $statusAnterior = $atual->fetchColumn();
+
+        $pdo->prepare("UPDATE solicitacoes
+                          SET status = ?, responsavel_id = ?, proximo_passo = ?
+                        WHERE id = ?")
+            ->execute([$statusNovo, $atendenteId, $proximoPasso, $id]);
+
+        $pdo->prepare("INSERT INTO historico_status
+                         (solicitacao_id, status_anterior, status_novo, usuario_id, observacao)
+                       VALUES (?, ?, ?, ?, ?)")
+            ->execute([$id, $statusAnterior, $statusNovo, $atendenteId, $observacao]);
+
+        $pdo->commit();
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
 }

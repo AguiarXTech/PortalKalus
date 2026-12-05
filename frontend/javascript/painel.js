@@ -1,5 +1,5 @@
 import { exigirPerfil, sair } from './firebase.js';
-import { API, nomesUrgencia, formatarNumero, formatarData, criarSituacao, preencherLinhaSituacao, preencherHistorico } from './comum.js';
+import { API, nomesUrgencia, nomeSituacao, formatarNumero, formatarData, criarSituacao, preencherLinhaSituacao, preencherHistorico } from './comum.js';
 
 const nomeUsuario = document.getElementById('nome-usuario');
 const textoFila = document.getElementById('texto-fila');
@@ -18,7 +18,17 @@ const detalheCaso = document.getElementById('detalhe-caso');
 const detalheVazio = document.getElementById('detalhe-vazio');
 const detalheConteudo = document.getElementById('detalhe-conteudo');
 
+const formStatus = document.getElementById('form-status');
+const avisoResponsavel = document.getElementById('aviso-responsavel');
+const campoStatus = document.getElementById('campo-status');
+const campoProximo = document.getElementById('campo-proximo');
+const campoObservacao = document.getElementById('campo-observacao');
+const mensagemStatus = document.getElementById('mensagem-status');
+const sucessoStatus = document.getElementById('sucesso-status');
+const botaoStatus = document.getElementById('botao-status');
+
 let uid = '';
+let atendenteId = 0;
 let casoAberto = null;
 
 function mostrarAviso(elemento, texto) {
@@ -28,6 +38,7 @@ function mostrarAviso(elemento, texto) {
 
 function iniciarPagina(usuario, usuarioFirebase) {
   uid = usuarioFirebase.uid;
+  atendenteId = usuario.id;
   nomeUsuario.textContent = usuario.nome;
   carregarAreas();
   carregarFila();
@@ -66,6 +77,8 @@ function criarLinha(caso) {
   info.textContent = caso.cliente + ', chegou em ' + formatarData(caso.criado_em);
   botao.appendChild(info);
   botao.addEventListener('click', function () {
+    mensagemStatus.hidden = true;
+    sucessoStatus.hidden = true;
     abrirCaso(caso.id, true);
   });
   assunto.appendChild(botao);
@@ -143,11 +156,8 @@ function mostrarDetalhe(caso) {
   document.getElementById('detalhe-meta').textContent = caso.area + ', aberta em ' + formatarData(caso.criado_em);
   preencherLinhaSituacao(document.getElementById('detalhe-linha'), caso.status);
 
-  let cliente = caso.cliente;
-  if (caso.telefone) {
-    cliente = cliente + ', telefone ' + caso.telefone;
-  }
-  document.getElementById('detalhe-cliente').textContent = cliente;
+  document.getElementById('detalhe-cliente').textContent = caso.cliente;
+  document.getElementById('detalhe-telefone').textContent = caso.telefone || 'Não informado';
   document.getElementById('detalhe-urgencia').textContent = nomesUrgencia[caso.urgencia];
 
   const situacao = document.getElementById('detalhe-situacao');
@@ -158,9 +168,65 @@ function mostrarDetalhe(caso) {
   document.getElementById('detalhe-responsavel').textContent = caso.responsavel || 'Sem responsável';
   document.getElementById('detalhe-relato').textContent = caso.descricao;
   preencherHistorico(document.getElementById('detalhe-historico'), caso, false);
+  preencherFormStatus(caso);
 
   detalheVazio.hidden = true;
   detalheConteudo.hidden = false;
+}
+
+// O formulário começa com a situação e o próximo passo atuais; quem salva vira o responsável
+function preencherFormStatus(caso) {
+  campoStatus.value = caso.status;
+  campoProximo.value = caso.proximo_passo || '';
+  campoObservacao.value = '';
+
+  if (caso.responsavel_id == atendenteId) {
+    avisoResponsavel.textContent = 'Este caso já está com você.';
+    botaoStatus.textContent = 'Salvar →';
+  } else if (caso.responsavel) {
+    avisoResponsavel.textContent = 'Hoje o caso está com ' + caso.responsavel + '. Ao salvar, ele passa para você.';
+    botaoStatus.textContent = 'Assumir e salvar →';
+  } else {
+    avisoResponsavel.textContent = 'Ao salvar, o caso passa para você.';
+    botaoStatus.textContent = 'Assumir e salvar →';
+  }
+}
+
+function salvarStatus(evento) {
+  evento.preventDefault();
+  mensagemStatus.hidden = true;
+  sucessoStatus.hidden = true;
+  botaoStatus.disabled = true;
+
+  const statusNovo = campoStatus.value;
+
+  fetch(API + 'status.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      uid: uid,
+      id: casoAberto,
+      status: statusNovo,
+      proximo_passo: campoProximo.value.trim(),
+      observacao: campoObservacao.value.trim()
+    })
+  })
+    .then(resp => resp.json())
+    .then(dados => {
+      botaoStatus.disabled = false;
+      if (dados.erro) {
+        mostrarAviso(mensagemStatus, dados.erro);
+        return;
+      }
+      mostrarAviso(sucessoStatus, 'Solicitação nº ' + formatarNumero(dados.id) +
+        ' atualizada. O cliente já vê a situação ' + nomeSituacao(statusNovo, false) + '.');
+      // Recarrega a fila e o detalhe para mostrar o responsável e o histórico novos
+      carregarFila();
+    })
+    .catch(() => {
+      botaoStatus.disabled = false;
+      mostrarAviso(mensagemStatus, 'Sem conexão com o servidor. Tente de novo.');
+    });
 }
 
 function abrirCaso(id, rolarAteDetalhe) {
@@ -208,6 +274,7 @@ formFiltros.addEventListener('submit', function (evento) {
   carregarFila();
 });
 
+formStatus.addEventListener('submit', salvarStatus);
 document.getElementById('botao-sair').addEventListener('click', sair);
 
 exigirPerfil('atendente', iniciarPagina);

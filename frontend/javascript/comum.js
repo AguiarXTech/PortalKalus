@@ -72,8 +72,12 @@ export function preencherHistorico(lista, caso, paraCliente) {
 
   caso.historico.forEach(mudanca => {
     const item = document.createElement('li');
-    let frase = formatarDataHora(mudanca.criado_em) + ', ' + mudanca.autor + ' mudou para ' +
-      nomeSituacao(mudanca.status_novo, paraCliente) + '.';
+    // Se a situação não mudou, o atendente só atualizou o próximo passo ou deixou uma observação
+    let acao = ' mudou para ' + nomeSituacao(mudanca.status_novo, paraCliente) + '.';
+    if (mudanca.status_anterior === mudanca.status_novo) {
+      acao = ' atualizou o caso.';
+    }
+    let frase = formatarDataHora(mudanca.criado_em) + ', ' + mudanca.autor + acao;
     if (mudanca.observacao) {
       frase = frase + ' ' + mudanca.observacao;
     }

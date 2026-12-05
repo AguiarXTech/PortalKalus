@@ -698,6 +698,17 @@ textarea {
 
 .sem-responsavel {
     font-weight: 600;
+    white-space: nowrap;
+}
+
+.form-status {
+    margin-top: 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--filete);
+}
+
+.form-status textarea {
+    min-height: 90px;
 }
 
 .coluna-lateral.painel-lateral {

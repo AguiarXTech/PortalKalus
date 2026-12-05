@@ -107,6 +107,10 @@
             <dd id="detalhe-cliente" class="texto-destaque"></dd>
           </div>
           <div>
+            <dt class="rotulo">Telefone</dt>
+            <dd id="detalhe-telefone"></dd>
+          </div>
+          <div>
             <dt class="rotulo">Urgência</dt>
             <dd id="detalhe-urgencia"></dd>
           </div>
@@ -131,6 +135,39 @@
             <dd><ul id="detalhe-historico" class="historico"></ul></dd>
           </div>
         </dl>
+
+        <form id="form-status" class="formulario form-status">
+          <div>
+            <h3 class="rotulo">Atualizar atendimento</h3>
+            <p id="aviso-responsavel" class="texto-apoio"></p>
+          </div>
+
+          <div class="campo">
+            <label for="campo-status" class="rotulo">Nova situação</label>
+            <select id="campo-status">
+              <option value="aberta">Aberta</option>
+              <option value="em_analise">Em análise</option>
+              <option value="aguardando_cliente">Aguardando cliente</option>
+              <option value="agendada">Agendada</option>
+              <option value="encerrada">Encerrada</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="campo-proximo" class="rotulo">Próximo passo</label>
+            <input type="text" id="campo-proximo" maxlength="255" placeholder="O que o cliente ou a equipe faz agora">
+          </div>
+
+          <div class="campo">
+            <label for="campo-observacao" class="rotulo">Observação para o histórico</label>
+            <textarea id="campo-observacao" maxlength="255" placeholder="O cliente também lê esta observação"></textarea>
+          </div>
+
+          <p id="mensagem-status" class="aviso-erro" role="alert" hidden></p>
+          <p id="sucesso-status" class="aviso-ok" role="status" hidden></p>
+
+          <button type="submit" id="botao-status" class="botao-principal">Assumir e salvar →</button>
+        </form>
       </div>
     </aside>
   </div>
