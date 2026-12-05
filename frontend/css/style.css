@@ -1,0 +1,354 @@
+/* Cores do Design.md: não existe preto puro nem branco puro no projeto */
+:root {
+    --papel: #F3F1EC;
+    --papel-2: #E9E5DC;
+    --campo: #FBFAF7;
+    --tinta: #111110;
+    --tinta-suave: #3E3C37;
+    --apagado: #6E6A61;
+    --filete: #CFC9BC;
+    --preto: #0E0E0D;
+    --preto-texto: #EDEAE2;
+    --preto-apagado: #A9A397;
+    --ouro-1: #B8933F;
+    --ouro-2: #D9BC68;
+    --ouro-3: #EAD58A;
+    --ouro-escuro: #8A6D2B;
+    --ok: #2F7D4F;
+    --texto-botao-ouro: #17140B;
+    --gradiente-ouro: linear-gradient(90deg, var(--ouro-1), var(--ouro-2) 55%, var(--ouro-3));
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Garante que o atributo hidden esconda mesmo quando a classe define display */
+[hidden] {
+    display: none !important;
+}
+
+body {
+    background-color: var(--papel);
+    color: var(--tinta);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+a {
+    color: var(--tinta);
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: var(--ouro-escuro);
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+}
+
+/* Textos */
+
+.rotulo {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--apagado);
+}
+
+.titulo-pagina {
+    font-family: 'Source Serif 4', serif;
+    font-weight: 300;
+    font-size: 36px;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    margin-top: 12px;
+}
+
+.titulo-pagina em {
+    font-style: italic;
+}
+
+.filete-ouro {
+    width: 72px;
+    height: 2px;
+    background: var(--gradiente-ouro);
+    margin: 24px 0 20px;
+}
+
+.texto-apoio {
+    font-size: 14px;
+    color: var(--tinta-suave);
+    max-width: 30rem;
+}
+
+/* Botões */
+
+.botao-principal,
+.botao,
+.botao-contorno {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--tinta);
+    border-radius: 0;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.botao-principal {
+    width: 100%;
+    min-height: 52px;
+    border: 0;
+    background: var(--gradiente-ouro);
+    color: var(--texto-botao-ouro);
+    font-weight: 600;
+}
+
+.botao-principal:hover {
+    filter: brightness(1.08);
+}
+
+.botao-principal:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.botao {
+    background-color: var(--tinta);
+    color: var(--papel);
+}
+
+.botao-contorno {
+    background-color: transparent;
+}
+
+.botao-contorno:hover {
+    background-color: var(--tinta);
+    color: var(--papel);
+}
+
+/* Campos */
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.campo input {
+    height: 50px;
+    padding: 0 14px;
+    border: 1px solid var(--filete);
+    border-radius: 0;
+    background-color: var(--campo);
+    font-size: 16px;
+    transition: border-color 0.2s;
+}
+
+.campo input:focus,
+.botao-principal:focus-visible,
+.botao:focus-visible,
+.botao-contorno:focus-visible,
+.aba:focus-visible {
+    outline: 2px solid var(--ouro-1);
+    outline-offset: 2px;
+}
+
+.aviso-erro {
+    padding: 12px 14px;
+    border-left: 2px solid var(--ouro-escuro);
+    background-color: var(--papel-2);
+    font-size: 14px;
+}
+
+/* Faixa preta */
+
+.faixa-preta {
+    background-color: var(--preto);
+    color: var(--preto-texto);
+}
+
+.faixa-preta .rotulo {
+    color: var(--preto-apagado);
+}
+
+/* Tela de entrar */
+
+.pagina-entrar {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.lado-marca {
+    padding: 32px 24px 28px;
+}
+
+.logo-entrada {
+    display: block;
+    width: 160px;
+    margin-bottom: 32px;
+}
+
+.lado-formulario {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 24px;
+}
+
+.abas {
+    display: flex;
+    border-bottom: 1px solid var(--filete);
+}
+
+.aba {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: transparent;
+    color: var(--apagado);
+    font-size: 14px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.aba.ativa {
+    border-bottom-color: var(--tinta);
+    color: var(--tinta);
+    font-weight: 600;
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 24px;
+}
+
+.formulario-texto-final {
+    font-size: 13px;
+    color: var(--apagado);
+}
+
+.dados-escritorio {
+    margin-top: auto;
+    padding-top: 40px;
+}
+
+.dados-escritorio div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--filete);
+}
+
+.dados-escritorio div:first-child {
+    border-top: 1px solid var(--filete);
+}
+
+.dados-escritorio dd {
+    font-size: 14px;
+    text-align: right;
+}
+
+/* Cabeçalho das telas internas */
+
+.cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 32px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--filete);
+}
+
+.logo-cabecalho {
+    display: block;
+    height: 22px;
+}
+
+.navegacao {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 24px;
+    font-size: 14px;
+}
+
+.navegacao a {
+    color: var(--tinta-suave);
+    text-decoration: none;
+}
+
+.navegacao a.ativo {
+    color: var(--tinta);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
+
+.cabecalho-usuario {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--tinta-suave);
+}
+
+.conteudo {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 56px 24px 72px;
+}
+
+/* Desktop */
+
+@media (min-width: 900px) {
+    .pagina-entrar {
+        flex-direction: row;
+    }
+
+    .lado-marca {
+        width: 40%;
+        padding: 56px 48px;
+    }
+
+    .lado-formulario {
+        width: 60%;
+        max-width: 560px;
+        padding: 56px 48px;
+    }
+
+    .titulo-pagina {
+        font-size: 64px;
+    }
+
+    .cabecalho {
+        padding: 12px 48px;
+    }
+
+    .conteudo {
+        padding: 56px 48px 72px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

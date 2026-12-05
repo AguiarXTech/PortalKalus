@@ -224,7 +224,8 @@ Fica do `Design.md`:
 Simplificações:
 - sem a textura de fundo;
 - a logo aparece só sobre fundo claro, porque não há versão negativa;
-- as cores das telas de referência que estão fora da paleta são trocadas pela variável mais próxima.
+- as cores das telas de referência que estão fora da paleta são trocadas pela variável mais próxima;
+- uma exceção: `--preto-apagado` (`#A9A397`, tirada das telas de referência), usada nos rótulos sobre a faixa preta. A cor `--apagado` ali teria contraste abaixo de 4.5:1, e o Design.md exige esse mínimo.
 
 ## 10. Para o professor testar
 
