@@ -1,0 +1,242 @@
+# PADRAO.md: o padrão do projeto final
+
+Versão 2, de 05/12/2026. Status: **aguardando confirmação**. Nenhum código do projeto foi escrito.
+
+## 0. Regras gerais
+
+1. Os slides do professor vêm primeiro. Depois, as atividades de `web1` (08, 09, 10 e IntegracaoIA) e o `10_DWI.pdf`.
+2. Quando não houver exemplo, usar o jeito mais simples e comum que mantenha esse padrão.
+3. O professor vai ler, usar e testar. O código precisa ser curto, fácil de explicar e fácil de rodar.
+4. Prazo: 10 dias. Hospedagem: **Freehostia**, pedida pelo professor no lugar do InfinityFree.
+
+## 1. Separação de funções (slide "A Regra de Ouro")
+
+| Camada | Onde fica | O que faz |
+|---|---|---|
+| Frontend | `index.html`, `cliente.html`, `painel.html`, `style.css`, `js/` | Telas. Fala com o PHP por `fetch` e com o Firebase pelo SDK. Nunca acessa o MySQL. |
+| Backend | `api/` | Recebe o pedido, confere quem é o usuário e o perfil dele, chama o acesso a dados e devolve JSON. |
+| Acesso a dados | `src/` | Conexão PDO e funções com o SQL. Só o PHP chega no MySQL. |
+| Firebase | Direto do JavaScript | Login (Authentication) e chat em tempo real (Firestore), protegidos pelas Security Rules. |
+
+## 2. JavaScript
+
+Segue o slide "A Ponte Frontend-Backend" e as atividades 08 a 10:
+
+- aspas simples, 2 espaços, nomes em português e camelCase;
+- arrow function nos `.then`; `function nome()` nas funções da página;
+- elementos pegos com `document.getElementById`, eventos com `addEventListener`;
+- texto do usuário sempre com `textContent`.
+
+Buscar dados (GET), igual ao slide:
+
+```js
+fetch('api/solicitacoes.php?uid=' + usuario.uid)
+  .then(resp => resp.json())
+  .then(dados => {
+    // mostra os casos na tabela
+    mostrarCasos(dados);
+  });
+```
+
+Enviar dados (POST), o mesmo formato com `method`, `headers` e `body`:
+
+```js
+fetch('api/solicitacoes.php', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ uid: usuario.uid, area_id: area, descricao: relato, urgencia: urgencia })
+})
+  .then(resp => resp.json())
+  .then(dados => {
+    if (dados.erro) {
+      mostrarErro(dados.erro);
+      return;
+    }
+    abrirCaso(dados.id);
+  })
+  .catch(() => mostrarErro('Sem conexão com o servidor.'));
+```
+
+- Caminho relativo (`api/...`) em vez de `/api/...` do slide, para funcionar também numa subpasta do XAMPP.
+- O Firebase também é usado com `.then` (`signInWithEmailAndPassword(...).then(...)`) e com `onSnapshot` para o tempo real. Isso responde à pergunta do slide do Firebase: os métodos são assíncronos, então a tela não congela.
+- O carregamento pelo CDN (link do enunciado) exige `<script type="module">`. Cada página carrega um único script, que importa o `js/firebase.js`.
+
+## 3. PHP e PDO
+
+Segue o slide "O Backend (Ex: PHP + PDO)": procedural, sem classes, sem bibliotecas.
+
+`src/conexao.php` (fica fora do Git; no repositório vai o `conexao.exemplo.php` sem a senha):
+
+```php
+<?php
+$pdo = new PDO("mysql:host=localhost;dbname=kalus;charset=utf8mb4", "root", "");
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+```
+
+`src/solicitacoes.php` (só SQL, em funções):
+
+```php
+<?php
+function listarCasosDoCliente($pdo, $clienteId) {
+    $stmt = $pdo->prepare("SELECT s.id, s.titulo, s.status, a.nome AS area
+                             FROM solicitacoes s
+                             JOIN areas_direito a ON a.id = s.area_id
+                            WHERE s.cliente_id = ?
+                         ORDER BY s.criado_em DESC");
+    $stmt->execute([$clienteId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+```
+
+`api/solicitacoes.php` (recebe, confere e responde):
+
+```php
+<?php
+require '../src/conexao.php';
+require '../src/usuarios.php';
+require '../src/solicitacoes.php';
+
+header('Content-Type: application/json');
+
+$usuario = buscarUsuarioPorUid($pdo, $_GET['uid'] ?? '');
+if (!$usuario) {
+    http_response_code(401);
+    echo json_encode(['erro' => 'Faça login novamente.']);
+    exit;
+}
+
+echo json_encode(listarCasosDoCliente($pdo, $usuario['id']));
+```
+
+- **Diferença em relação ao slide:** o slide usa `query()`. Aqui, toda consulta com valor vindo do usuário usa `prepare()` com `?` e `execute([...])`, para evitar SQL injection. Isso também elimina o problema dos parâmetros nomeados repetidos do `Plataforma.md`.
+- **Sucesso:** devolve os dados direto, como no slide.
+- **Erro:** `{"erro": "mensagem"}` com o código HTTP certo (400, 401, 403 ou 404).
+- **Entrada:** no POST, `json_decode(file_get_contents('php://input'), true)`; no GET, `$_GET`.
+- PHP escrito para funcionar da versão 7 em diante, porque a versão da Freehostia ainda não foi confirmada.
+
+## 4. Como o PHP sabe quem é o usuário
+
+O plano grátis da Freehostia, segundo análises de hospedagem, bloqueia conexões de saída. Sem isso, o PHP não consegue buscar no Google as chaves que conferem o token do Firebase.
+
+Por isso o caminho mais simples é este:
+
+- o JavaScript manda o `uid` do usuário logado no Firebase;
+- o PHP procura esse `uid` na tabela `usuarios` e confere o `perfil` antes de qualquer ação de atendente;
+- o front nunca decide permissão.
+
+A limitação fica escrita no README e é dita na apresentação: quem mexer no navegador pode enviar o `uid` de outra pessoa. A correção seria validar o token do Firebase num servidor que permita conexões de saída.
+
+## 5. Firestore e Security Rules
+
+Só uma coleção: `chats/{idDaSolicitacao}/mensagens`. Cada mensagem tem `autorUid`, `autorNome`, `texto` e `enviadoEm`.
+
+As regras respondem à pergunta do slide ("o que impede apagar o banco inteiro?"): só quem está logado lê; cada um só escreve em nome próprio; ninguém edita nem apaga; nada fora do chat é acessível.
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /chats/{chatId}/mensagens/{msgId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() <= 1000;
+    }
+  }
+}
+```
+
+Uma cópia fica no arquivo `firestore.rules` do repositório, para o professor ler. O aviso de mudança de situação é uma mensagem automática que o painel grava no chat ("Sua solicitação nº 12 passou para Em análise").
+
+## 6. Escopo
+
+| Requisito | Quem | Banco |
+|---|---|---|
+| Criar conta e entrar | Todos | Firebase Auth e tabela `usuarios` |
+| Abrir solicitação (área, relato e urgência) | Cliente | MySQL |
+| Ver os próprios casos, a situação, o próximo passo e o histórico | Cliente | MySQL |
+| Fila com filtros por situação, área e urgência | Atendente | MySQL |
+| Assumir e mudar a situação com observação, gravando o histórico numa transação | Atendente | MySQL |
+| Chat em tempo real por caso, com aviso automático de mudança | Todos | Firestore |
+
+Fora: perguntas frequentes, indicadores, envio de arquivos, "Esqueci a senha", online e "visto há", respostas prontas, textura de fundo e versões extras da logo.
+
+## 7. Banco MySQL
+
+Quatro tabelas do `Plataforma.md` (seção 6.2), sem a tabela `faq`: `usuarios`, `areas_direito`, `solicitacoes` e `historico_status`, com as chaves estrangeiras.
+
+Tudo num único arquivo, `sql/banco.sql`, com a estrutura e os dados iniciais:
+- as 5 áreas;
+- 2 usuários de teste (cliente e atendente);
+- 3 solicitações fictícias, para a fila e a lista de casos não abrirem vazias.
+
+## 8. Estrutura
+
+```
+AtividadeFinal-ProjetoKamillyOliveira/
+├── index.html              entrar e criar conta
+├── cliente.html            casos, nova solicitação, detalhe e chat
+├── painel.html             fila, filtros, mudar situação e chat
+├── style.css               variáveis e classes do Design.md
+├── img/logo.jpg            logo comprimida (a Freehostia aceita até 500 KB por arquivo)
+├── js/
+│   ├── firebase.js         configuração, Auth e Firestore
+│   ├── chat.js             ouvir e enviar mensagens
+│   ├── entrar.js
+│   ├── cliente.js
+│   └── painel.js
+├── api/
+│   ├── usuarios.php        POST cria o usuário, GET devolve nome e perfil
+│   ├── solicitacoes.php    GET lista (cliente: as suas; atendente: a fila), POST cria
+│   ├── solicitacao.php     GET detalhe com histórico
+│   └── status.php          POST muda a situação (só atendente)
+├── src/
+│   ├── conexao.php         fora do Git
+│   ├── conexao.exemplo.php
+│   ├── usuarios.php
+│   └── solicitacoes.php
+├── sql/banco.sql
+├── firestore.rules
+└── README.md
+```
+
+## 9. Visual
+
+Fica do `Design.md`:
+- as variáveis de cor e as duas fontes;
+- cantos retos, filetes no lugar de sombras e um único botão dourado por tela;
+- a tabela, as marcas de situação e os balões do chat;
+- layout responsivo.
+
+Simplificações:
+- sem a textura de fundo;
+- a logo aparece só sobre fundo claro, porque não há versão negativa;
+- as cores das telas de referência que estão fora da paleta são trocadas pela variável mais próxima.
+
+## 10. Para o professor testar
+
+O README traz:
+- o link do site na Freehostia;
+- as contas de teste (cliente e atendente, com senha);
+- um roteiro de 2 minutos: entrar como cliente e abrir um caso; numa janela anônima, entrar como atendente, assumir o caso e mudar a situação; ver a mensagem chegar na hora;
+- como rodar no XAMPP: importar `sql/banco.sql`, copiar `conexao.exemplo.php` para `conexao.php` e abrir `localhost`.
+
+## 11. Freehostia: conferir no dia 1
+
+- **Limites do plano grátis:** 1 banco MySQL de 10 MB, 250 MB de disco, 500 KB por arquivo e, segundo análises de terceiros, sem conexões de saída.
+- **Versão do PHP e do MySQL:** confirmar no painel e rodar o `banco.sql` logo de cara.
+- **Login do Firebase no site publicado:** testar cedo. O domínio da Freehostia precisa estar na lista de domínios autorizados do Firebase, e o site grátis talvez não tenha HTTPS.
+
+## 12. Decisões fechadas
+
+- Padrão: slides do professor, depois as atividades de `web1`.
+- Portal de presente para a Kamilly, que está se formando e não tem escritório: todos os dados são fictícios.
+- Comentários curtos em português onde o código não for óbvio, como nos slides e no AGENTS.md.
+- Situação "Aguardando você" aparece na etapa "Em análise" da linha de situação.
+- Responsável é sempre o atendente logado ("Assumir e salvar").
+- Urgência: Pode esperar = baixa, Esta semana = média, Hoje = alta.
+- Filtro "Em aberto" = todas as situações menos encerrada.
+- A observação do histórico aparece para o cliente.
+- Formulário do atendente ganha o campo "Próximo passo".
+- Commits em português, um por etapa, sem linha de coautoria.
