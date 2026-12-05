@@ -189,6 +189,7 @@ AtividadeFinal-ProjetoKamillyOliveira/
 │   │   └── style.css              variáveis e classes do Design.md
 │   ├── javascript/
 │   │   ├── firebase.js            configuração, Auth e Firestore
+│   │   ├── comum.js               nomes das situações, datas, linha de situação e histórico
 │   │   ├── chat.js                ouvir e enviar mensagens
 │   │   ├── entrar.js
 │   │   ├── cliente.js
@@ -201,6 +202,7 @@ AtividadeFinal-ProjetoKamillyOliveira/
 │   └── php/
 │       ├── conexao.php            fora do Git
 │       ├── conexao.exemplo.php
+│       ├── resposta.php           responderErro: código HTTP e {"erro": "..."}
 │       ├── dados_usuarios.php     acesso a dados
 │       ├── dados_solicitacoes.php acesso a dados
 │       ├── areas.php              GET lista as áreas (também é a rota de teste)

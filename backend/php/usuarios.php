@@ -1,5 +1,6 @@
 <?php
 require 'conexao.php';
+require 'resposta.php';
 require 'dados_usuarios.php';
 
 header('Content-Type: application/json');
@@ -13,9 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $telefone = trim($dados['telefone'] ?? '');
 
     if ($uid === '' || $nome === '' || $email === '') {
-        http_response_code(400);
-        echo json_encode(['erro' => 'Preencha o nome e o e-mail.']);
-        exit;
+        responderErro(400, 'Preencha o nome e o e-mail.');
     }
 
     if (!buscarUsuarioPorUid($pdo, $uid)) {
@@ -30,9 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $usuario = buscarUsuarioPorUid($pdo, $_GET['uid'] ?? '');
 
 if (!$usuario) {
-    http_response_code(404);
-    echo json_encode(['erro' => 'Esta conta ainda não está cadastrada no portal.']);
-    exit;
+    responderErro(404, 'Esta conta ainda não está cadastrada no portal.');
 }
 
 echo json_encode($usuario);

@@ -12,7 +12,8 @@
   <header class="cabecalho">
     <img src="../imagens/logo-nome.png" alt="KALUS" class="logo-cabecalho">
     <nav class="navegacao" aria-label="Principal">
-      <a href="cliente.html" class="ativo">Início</a>
+      <a href="#seus-casos" class="ativo">Meus casos</a>
+      <a href="#nova-solicitacao">Nova solicitação</a>
     </nav>
     <div class="cabecalho-usuario">
       <span id="nome-usuario"></span>
@@ -20,11 +21,102 @@
     </div>
   </header>
 
-  <main class="conteudo">
-    <p class="rotulo">Portal do cliente</p>
-    <h1 id="titulo-boas-vindas" class="titulo-pagina">Carregando</h1>
-    <div class="filete-ouro"></div>
-  </main>
+  <div class="conteudo layout-colunas">
+    <main class="coluna-principal">
+      <p class="rotulo">Portal do cliente</p>
+      <h1 id="titulo-boas-vindas" class="titulo-pagina">Carregando seus casos</h1>
+      <div class="filete-ouro"></div>
+      <p id="texto-boas-vindas" class="texto-apoio"></p>
+
+      <section id="seus-casos" class="secao">
+        <h2 class="rotulo">Seus casos</h2>
+        <p id="mensagem-casos" class="aviso-erro" role="alert" hidden></p>
+        <p id="sem-casos" class="texto-vazio" hidden>Você ainda não abriu nenhuma solicitação. Conte o que aconteceu no formulário abaixo.</p>
+        <div id="tabela-casos" class="tabela-rolagem" hidden>
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th class="rotulo" scope="col">Nº</th>
+                <th class="rotulo" scope="col">Assunto</th>
+                <th class="rotulo" scope="col">Área</th>
+                <th class="rotulo" scope="col">Situação</th>
+                <th class="rotulo" scope="col">Aberta em</th>
+              </tr>
+            </thead>
+            <tbody id="linhas-casos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="nova-solicitacao" class="secao-outro-assunto">
+        <p class="rotulo">Nova solicitação</p>
+        <h2 class="titulo-secao">Conte o que aconteceu</h2>
+
+        <form id="form-solicitacao" class="formulario">
+          <fieldset class="grupo">
+            <legend class="rotulo">Área do seu caso</legend>
+            <div id="opcoes-area" class="grade-opcoes"></div>
+          </fieldset>
+
+          <div class="campo">
+            <label for="campo-relato" class="rotulo">Relato</label>
+            <textarea id="campo-relato" maxlength="2000" required placeholder="O que aconteceu, quando e o que você precisa saber"></textarea>
+          </div>
+
+          <fieldset class="grupo">
+            <legend class="rotulo">É urgente?</legend>
+            <div class="segmentado">
+              <label><input type="radio" name="urgencia" value="baixa" required><span>Pode esperar</span></label>
+              <label><input type="radio" name="urgencia" value="media"><span>Esta semana</span></label>
+              <label><input type="radio" name="urgencia" value="alta"><span>Hoje</span></label>
+            </div>
+          </fieldset>
+
+          <p id="mensagem-solicitacao" class="aviso-erro" role="alert" hidden></p>
+          <p id="sucesso-solicitacao" class="aviso-ok" role="status" hidden></p>
+
+          <button type="submit" id="botao-solicitacao" class="botao-principal">Enviar ao escritório →</button>
+        </form>
+      </section>
+    </main>
+
+    <aside id="detalhe-caso" class="coluna-lateral detalhe" aria-live="polite">
+      <p id="detalhe-vazio" class="texto-vazio">Escolha um caso na tabela para ver a situação e o histórico.</p>
+
+      <div id="detalhe-conteudo" class="detalhe" hidden>
+        <div>
+          <p id="detalhe-numero" class="rotulo"></p>
+          <h2 id="detalhe-titulo" class="titulo-item"></h2>
+          <p id="detalhe-meta" class="texto-apoio"></p>
+        </div>
+
+        <ol id="detalhe-linha" class="linha-situacao" aria-label="Etapas do caso"></ol>
+
+        <dl class="lista-dados">
+          <div>
+            <dt class="rotulo">Situação</dt>
+            <dd id="detalhe-situacao"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Próximo passo</dt>
+            <dd id="detalhe-proximo" class="texto-destaque"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Responsável</dt>
+            <dd id="detalhe-responsavel" class="texto-destaque"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Seu relato</dt>
+            <dd id="detalhe-relato"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Histórico</dt>
+            <dd><ul id="detalhe-historico" class="historico"></ul></dd>
+          </div>
+        </dl>
+      </div>
+    </aside>
+  </div>
 
   <script type="module" src="../javascript/cliente.js"></script>
 </body>

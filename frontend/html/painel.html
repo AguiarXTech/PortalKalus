@@ -20,11 +20,120 @@
     </div>
   </header>
 
-  <main class="conteudo">
-    <p class="rotulo">Painel do atendente</p>
-    <h1 id="titulo-boas-vindas" class="titulo-pagina">Carregando</h1>
-    <div class="filete-ouro"></div>
-  </main>
+  <div class="conteudo layout-colunas">
+    <main class="coluna-principal">
+      <p class="rotulo">Painel do atendente</p>
+      <h1 class="titulo-pagina titulo-painel">Fila de solicitações</h1>
+      <div class="filete-ouro"></div>
+      <p id="texto-fila" class="texto-apoio">Carregando a fila.</p>
+
+      <form id="form-filtros" class="filtros" role="search">
+        <div class="campo campo-largo">
+          <label for="filtro-busca" class="rotulo">Buscar</label>
+          <div class="busca">
+            <input type="search" id="filtro-busca" placeholder="Nº, assunto ou nome do cliente">
+            <button type="submit" class="botao">Pesquisar</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="filtro-situacao" class="rotulo">Situação</label>
+          <select id="filtro-situacao">
+            <option value="em_aberto">Em aberto</option>
+            <option value="aberta">Aberta</option>
+            <option value="em_analise">Em análise</option>
+            <option value="aguardando_cliente">Aguardando cliente</option>
+            <option value="agendada">Agendada</option>
+            <option value="encerrada">Encerrada</option>
+            <option value="">Todas</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="filtro-area" class="rotulo">Área</label>
+          <select id="filtro-area">
+            <option value="0">Todas</option>
+          </select>
+        </div>
+
+        <fieldset class="grupo campo-largo">
+          <legend class="rotulo">Urgência</legend>
+          <div class="segmentado">
+            <label><input type="radio" name="urgencia" value="" checked><span>Todas</span></label>
+            <label><input type="radio" name="urgencia" value="alta"><span>Hoje</span></label>
+            <label><input type="radio" name="urgencia" value="media"><span>Esta semana</span></label>
+            <label><input type="radio" name="urgencia" value="baixa"><span>Pode esperar</span></label>
+          </div>
+        </fieldset>
+      </form>
+
+      <section class="secao">
+        <h2 class="rotulo">Solicitações</h2>
+        <p id="mensagem-fila" class="aviso-erro" role="alert" hidden></p>
+        <p id="fila-vazia" class="texto-vazio" hidden>Nenhuma solicitação com esses filtros.</p>
+        <div id="tabela-fila" class="tabela-rolagem" hidden>
+          <table class="tabela tabela-fila">
+            <thead>
+              <tr>
+                <th class="rotulo" scope="col">Nº</th>
+                <th class="rotulo" scope="col">Assunto</th>
+                <th class="rotulo" scope="col">Área</th>
+                <th class="rotulo" scope="col">Urgência</th>
+                <th class="rotulo" scope="col">Situação</th>
+                <th class="rotulo" scope="col">Responsável</th>
+              </tr>
+            </thead>
+            <tbody id="linhas-fila"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <aside id="detalhe-caso" class="coluna-lateral painel-lateral" aria-live="polite">
+      <p id="detalhe-vazio" class="texto-vazio">Escolha uma solicitação na fila para ver o relato e o histórico.</p>
+
+      <div id="detalhe-conteudo" class="detalhe" hidden>
+        <div>
+          <p id="detalhe-numero" class="rotulo"></p>
+          <h2 id="detalhe-titulo" class="titulo-item"></h2>
+          <p id="detalhe-meta" class="texto-apoio"></p>
+        </div>
+
+        <ol id="detalhe-linha" class="linha-situacao" aria-label="Etapas do caso"></ol>
+
+        <dl class="lista-dados">
+          <div>
+            <dt class="rotulo">Cliente</dt>
+            <dd id="detalhe-cliente" class="texto-destaque"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Urgência</dt>
+            <dd id="detalhe-urgencia"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Situação</dt>
+            <dd id="detalhe-situacao"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Próximo passo</dt>
+            <dd id="detalhe-proximo" class="texto-destaque"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Responsável</dt>
+            <dd id="detalhe-responsavel" class="texto-destaque"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Relato do cliente</dt>
+            <dd id="detalhe-relato"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Histórico</dt>
+            <dd><ul id="detalhe-historico" class="historico"></ul></dd>
+          </div>
+        </dl>
+      </div>
+    </aside>
+  </div>
 
   <script type="module" src="../javascript/painel.js"></script>
 </body>

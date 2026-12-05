@@ -56,12 +56,13 @@ INSERT INTO usuarios (firebase_uid, nome, email, telefone, perfil) VALUES
   ('UID_DA_ATENDENTE_TESTE', 'Paula Reis', 'atendente@example.com', '(33) 99999-0002', 'atendente');
 
 -- Casos fictícios para a fila e a lista não abrirem vazias
-INSERT INTO solicitacoes (cliente_id, area_id, responsavel_id, titulo, descricao, urgencia, status, proximo_passo) VALUES
-  (1, 1, 2, 'Revisão de pensão alimentícia', 'Meu filho entrou na escola particular e os gastos aumentaram. Quero saber se dá para pedir revisão do valor da pensão.', 'baixa', 'aguardando_cliente', 'Enviar a certidão de nascimento e os comprovantes da escola'),
-  (1, 2, NULL, 'Rescisão sem pagamento das verbas', 'Fui demitida no fim do mês passado e até hoje não recebi a rescisão.', 'alta', 'aberta', NULL),
-  (1, 3, 2, 'Auxílio-doença negado pelo INSS', 'O INSS negou meu auxílio-doença mesmo com o laudo do médico.', 'media', 'encerrada', NULL);
+-- As datas ficam no passado, contadas a partir do dia em que o script roda
+INSERT INTO solicitacoes (cliente_id, area_id, responsavel_id, titulo, descricao, urgencia, status, proximo_passo, criado_em) VALUES
+  (1, 3, 2, 'Auxílio-doença negado pelo INSS', 'O INSS negou meu auxílio-doença mesmo com o laudo do médico.', 'media', 'encerrada', NULL, DATE_SUB(NOW(), INTERVAL 30 DAY)),
+  (1, 1, 2, 'Revisão de pensão alimentícia', 'Meu filho entrou na escola particular e os gastos aumentaram. Quero saber se dá para pedir revisão do valor da pensão.', 'baixa', 'aguardando_cliente', 'Enviar a certidão de nascimento e os comprovantes da escola', DATE_SUB(NOW(), INTERVAL 6 DAY)),
+  (1, 2, NULL, 'Rescisão sem pagamento das verbas', 'Fui demitida no fim do mês passado e até hoje não recebi a rescisão.', 'alta', 'aberta', NULL, DATE_SUB(NOW(), INTERVAL 1 DAY));
 
-INSERT INTO historico_status (solicitacao_id, status_anterior, status_novo, usuario_id, observacao) VALUES
-  (1, 'aberta', 'aguardando_cliente', 2, 'Para pedir a revisão precisamos dos comprovantes dos novos gastos.'),
-  (3, 'aberta', 'em_analise', 2, 'Caso assumido. Vamos analisar o laudo.'),
-  (3, 'em_analise', 'encerrada', 2, 'Recurso protocolado no INSS. Caso encerrado no escritório.');
+INSERT INTO historico_status (solicitacao_id, status_anterior, status_novo, usuario_id, observacao, criado_em) VALUES
+  (1, 'aberta', 'em_analise', 2, 'Caso assumido. Vamos analisar o laudo.', DATE_SUB(NOW(), INTERVAL 29 DAY)),
+  (1, 'em_analise', 'encerrada', 2, 'Recurso protocolado no INSS. Caso encerrado no escritório.', DATE_SUB(NOW(), INTERVAL 20 DAY)),
+  (2, 'aberta', 'aguardando_cliente', 2, 'Para pedir a revisão precisamos dos comprovantes dos novos gastos.', DATE_SUB(NOW(), INTERVAL 5 DAY));
