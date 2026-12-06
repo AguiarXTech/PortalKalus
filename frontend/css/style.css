@@ -40,11 +40,12 @@ body {
 
 a {
     color: var(--tinta);
-    transition: color 0.2s;
+    transition: text-decoration-color 0.2s;
 }
 
+/* O hover usa sublinhado dourado: o texto --ouro-escuro sobre papel não chega a 4.5:1 */
 a:hover {
-    color: var(--ouro-escuro);
+    text-decoration-color: var(--ouro-1);
 }
 
 button,
@@ -390,14 +391,13 @@ textarea {
 
 .tabela {
     width: 100%;
-    min-width: 560px;
     border-collapse: collapse;
     font-size: 14px;
 }
 
 .tabela th,
 .tabela td {
-    padding: 12px 14px 12px 0;
+    padding: 12px 10px 12px 0;
     border-bottom: 1px solid var(--filete);
     text-align: left;
     vertical-align: middle;
@@ -416,6 +416,20 @@ textarea {
     background-color: var(--papel-2);
 }
 
+/* Sobre papel-2 o --apagado fica abaixo de 4.5:1 */
+.tabela tr.selecionada .situacao-encerrada {
+    color: var(--tinta-suave);
+}
+
+/* No celular a tabela mostra só nº, assunto e situação; o resto aparece no detalhe */
+.coluna-opcional {
+    display: none;
+}
+
+.tabela .situacao {
+    white-space: normal;
+}
+
 .link-caso {
     display: block;
     width: 100%;
@@ -432,7 +446,10 @@ textarea {
 }
 
 .link-caso:hover {
-    color: var(--ouro-escuro);
+    text-decoration: underline;
+    text-decoration-color: var(--ouro-1);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
 }
 
 .link-caso:focus-visible {
@@ -674,10 +691,6 @@ textarea {
     min-height: 50px;
 }
 
-.tabela-fila {
-    min-width: 720px;
-}
-
 .link-caso .info-caso {
     display: block;
     margin-top: 2px;
@@ -710,6 +723,7 @@ textarea {
 
 .form-status textarea {
     min-height: 90px;
+    border-color: var(--filete);
 }
 
 .coluna-lateral.painel-lateral {
@@ -777,6 +791,32 @@ textarea {
 
 .form-chat textarea {
     min-height: 80px;
+    border-color: var(--filete);
+}
+
+/* Tablet: a tabela volta a ter todas as colunas */
+
+@media (min-width: 600px) {
+    .coluna-opcional {
+        display: table-cell;
+    }
+
+    .tabela .situacao {
+        white-space: nowrap;
+    }
+
+    .tabela {
+        min-width: 560px;
+    }
+
+    .tabela th,
+    .tabela td {
+        padding-right: 14px;
+    }
+
+    .tabela-fila {
+        min-width: 720px;
+    }
 }
 
 /* Desktop */

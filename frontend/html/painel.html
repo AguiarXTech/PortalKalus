@@ -77,10 +77,10 @@
               <tr>
                 <th class="rotulo" scope="col">Nº</th>
                 <th class="rotulo" scope="col">Assunto</th>
-                <th class="rotulo" scope="col">Área</th>
+                <th class="rotulo coluna-opcional" scope="col">Área</th>
                 <th class="rotulo" scope="col">Urgência</th>
                 <th class="rotulo" scope="col">Situação</th>
-                <th class="rotulo" scope="col">Responsável</th>
+                <th class="rotulo coluna-opcional" scope="col">Responsável</th>
               </tr>
             </thead>
             <tbody id="linhas-fila"></tbody>
@@ -89,7 +89,7 @@
       </section>
     </main>
 
-    <aside id="detalhe-caso" class="coluna-lateral painel-lateral" aria-live="polite">
+    <aside id="detalhe-caso" class="coluna-lateral painel-lateral">
       <p id="detalhe-vazio" class="texto-vazio">Escolha uma solicitação na fila para ver o relato e o histórico.</p>
 
       <div id="detalhe-conteudo" class="detalhe" hidden>
@@ -166,7 +166,7 @@
           <p id="mensagem-status" class="aviso-erro" role="alert" hidden></p>
           <p id="sucesso-status" class="aviso-ok" role="status" hidden></p>
 
-          <button type="submit" id="botao-status" class="botao-principal">Assumir e salvar →</button>
+          <button type="submit" id="botao-status" class="botao-principal">Assumir e salvar</button>
         </form>
         <section class="conversa">
           <h3 class="rotulo">Conversa com o cliente</h3>

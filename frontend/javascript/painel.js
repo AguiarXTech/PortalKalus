@@ -94,6 +94,7 @@ function criarLinha(caso) {
   assunto.appendChild(botao);
 
   const area = document.createElement('td');
+  area.className = 'coluna-opcional';
   area.textContent = caso.area;
 
   const urgencia = document.createElement('td');
@@ -106,11 +107,12 @@ function criarLinha(caso) {
   situacao.appendChild(criarSituacao(caso.status, false));
 
   const responsavel = document.createElement('td');
+  responsavel.className = 'coluna-opcional';
   if (caso.responsavel) {
     responsavel.textContent = caso.responsavel;
   } else {
     responsavel.textContent = 'Sem responsável';
-    responsavel.className = 'sem-responsavel';
+    responsavel.classList.add('sem-responsavel');
   }
 
   linha.append(numero, assunto, area, urgencia, situacao, responsavel);
@@ -194,13 +196,13 @@ function preencherFormStatus(caso) {
 
   if (caso.responsavel_id == atendenteId) {
     avisoResponsavel.textContent = 'Este caso já está com você.';
-    botaoStatus.textContent = 'Salvar →';
+    botaoStatus.textContent = 'Salvar';
   } else if (caso.responsavel) {
     avisoResponsavel.textContent = 'Hoje o caso está com ' + caso.responsavel + '. Ao salvar, ele passa para você.';
-    botaoStatus.textContent = 'Assumir e salvar →';
+    botaoStatus.textContent = 'Assumir e salvar';
   } else {
     avisoResponsavel.textContent = 'Ao salvar, o caso passa para você.';
-    botaoStatus.textContent = 'Assumir e salvar →';
+    botaoStatus.textContent = 'Assumir e salvar';
   }
 }
 

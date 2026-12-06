@@ -90,12 +90,14 @@ function criarLinha(caso) {
   assunto.appendChild(botao);
 
   const area = document.createElement('td');
+  area.className = 'coluna-opcional';
   area.textContent = caso.area;
 
   const situacao = document.createElement('td');
   situacao.appendChild(criarSituacao(caso.status, true));
 
   const data = document.createElement('td');
+  data.className = 'coluna-opcional';
   data.textContent = formatarData(caso.criado_em);
 
   linha.append(numero, assunto, area, situacao, data);
