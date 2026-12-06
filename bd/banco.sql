@@ -1,7 +1,5 @@
--- Horário de Brasília nas datas dos casos de exemplo
 SET time_zone = '-03:00';
 
--- Apaga na ordem inversa das chaves estrangeiras, para poder importar de novo
 DROP TABLE IF EXISTS historico_status;
 DROP TABLE IF EXISTS solicitacoes;
 DROP TABLE IF EXISTS areas_direito;
@@ -53,13 +51,10 @@ CREATE TABLE historico_status (
 INSERT INTO areas_direito (nome) VALUES
   ('Família'), ('Trabalhista'), ('Previdenciário'), ('Consumidor'), ('Cível');
 
--- Contas de teste: o firebase_uid é o que o Firebase Authentication mostra para cada conta
 INSERT INTO usuarios (firebase_uid, nome, email, telefone, perfil) VALUES
   ('1ypgjstYKXdjgZ6iiG5ibvymCNu1', 'Mariana Costa', 'teste@gmail.com', '(33) 99999-0001', 'cliente'),
   ('xK76GZg2leZmMDc7WJ9R9GGv5bB2', 'Paula Reis', 'atendente@gmail.com', '(33) 99999-0002', 'atendente');
 
--- Casos fictícios para a fila e a lista não abrirem vazias
--- As datas ficam no passado, contadas a partir do dia em que o script roda
 INSERT INTO solicitacoes (cliente_id, area_id, responsavel_id, titulo, descricao, urgencia, status, proximo_passo, criado_em) VALUES
   (1, 3, 2, 'Auxílio-doença negado pelo INSS', 'O INSS negou meu auxílio-doença mesmo com o laudo do médico.', 'media', 'encerrada', NULL, DATE_SUB(NOW(), INTERVAL 30 DAY)),
   (1, 1, 2, 'Revisão de pensão alimentícia', 'Meu filho entrou na escola particular e os gastos aumentaram. Quero saber se dá para pedir revisão do valor da pensão.', 'baixa', 'aguardando_cliente', 'Enviar a certidão de nascimento e os comprovantes da escola', DATE_SUB(NOW(), INTERVAL 6 DAY)),

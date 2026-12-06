@@ -1,12 +1,9 @@
-// Chat em tempo real: o JavaScript fala direto com o Firestore, sem passar pelo PHP
-// O nome não leva a palavra "chat" porque o InfinityFree bloqueia (erro 403) endereços com ela
 import { db } from './firebase.js';
 import { collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 let casoOuvido = null;
 let pararDeOuvir = null;
 
-// Cada solicitação tem a sua conversa em chats/{id}/mensagens
 function mensagensDoCaso(solicitacaoId) {
   return collection(db, 'chats', String(solicitacaoId), 'mensagens');
 }
@@ -35,12 +32,10 @@ function criarMensagem(mensagem, clienteUid) {
   return item;
 }
 
-// onSnapshot chama a função de novo a cada mensagem nova, sem recarregar a página
 export function ouvirConversa(solicitacaoId, clienteUid, lista) {
   if (casoOuvido === solicitacaoId) {
     return;
   }
-  // Para de ouvir a conversa do caso aberto antes
   if (pararDeOuvir) {
     pararDeOuvir();
   }
@@ -60,7 +55,6 @@ export function ouvirConversa(solicitacaoId, clienteUid, lista) {
     }
 
     resultado.forEach(documento => {
-      // "estimate" usa a hora do aparelho enquanto o servidor ainda não confirmou a mensagem
       const mensagem = documento.data({ serverTimestamps: 'estimate' });
       lista.appendChild(criarMensagem(mensagem, clienteUid));
     });
@@ -69,7 +63,6 @@ export function ouvirConversa(solicitacaoId, clienteUid, lista) {
   });
 }
 
-// As regras do Firestore conferem que autorUid é o próprio usuário logado
 export function enviarMensagem(solicitacaoId, autorUid, autorNome, texto) {
   return addDoc(mensagensDoCaso(solicitacaoId), {
     autorUid: autorUid,

@@ -5,7 +5,6 @@ require 'dados_usuarios.php';
 
 header('Content-Type: application/json');
 
-// POST: depois de criar a conta no Firebase, o JavaScript grava o usuário no MySQL
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $dados = json_decode(file_get_contents('php://input'), true);
     $uid = trim($dados['uid'] ?? '');
@@ -18,7 +17,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!buscarUsuarioPorUid($pdo, $uid)) {
-        // O e-mail é único no MySQL; sem essa conferência o INSERT falharia sem uma mensagem clara
         if (emailJaCadastrado($pdo, $email)) {
             responderErro(400, 'Este e-mail já está cadastrado no portal com outra conta.');
         }
@@ -29,7 +27,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-// GET: devolve nome e perfil de quem fez login, para o JavaScript decidir a página
 $usuario = buscarUsuarioPorUid($pdo, $_GET['uid'] ?? '');
 
 if (!$usuario) {

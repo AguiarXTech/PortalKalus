@@ -1,4 +1,3 @@
-/* Cores do Design.md: não existe preto puro nem branco puro no projeto */
 :root {
     --papel: #F3F1EC;
     --papel-2: #E9E5DC;
@@ -25,7 +24,6 @@
     box-sizing: border-box;
 }
 
-/* Garante que o atributo hidden esconda mesmo quando a classe define display */
 [hidden] {
     display: none !important;
 }
@@ -43,7 +41,6 @@ a {
     transition: text-decoration-color 0.2s;
 }
 
-/* O hover usa sublinhado dourado: o texto --ouro-escuro sobre papel não chega a 4.5:1 */
 a:hover {
     text-decoration-color: var(--ouro-1);
 }
@@ -56,8 +53,6 @@ textarea {
     font-size: inherit;
     color: inherit;
 }
-
-/* Textos */
 
 .rotulo {
     font-size: 11px;
@@ -92,8 +87,6 @@ textarea {
     color: var(--tinta-suave);
     max-width: 30rem;
 }
-
-/* Botões */
 
 .botao-principal,
 .botao,
@@ -139,8 +132,6 @@ textarea {
     color: var(--papel);
 }
 
-/* Campos */
-
 .campo {
     display: flex;
     flex-direction: column;
@@ -175,8 +166,6 @@ textarea {
     font-size: 14px;
 }
 
-/* Faixa preta */
-
 .faixa-preta {
     background-color: var(--preto);
     color: var(--preto-texto);
@@ -185,8 +174,6 @@ textarea {
 .faixa-preta .rotulo {
     color: var(--preto-apagado);
 }
-
-/* Tela de entrar */
 
 .pagina-entrar {
     min-height: 100vh;
@@ -269,8 +256,6 @@ textarea {
     text-align: right;
 }
 
-/* Cabeçalho das telas internas */
-
 .cabecalho {
     display: flex;
     flex-wrap: wrap;
@@ -317,8 +302,6 @@ textarea {
     margin: 0 auto;
     padding: 56px 24px 72px;
 }
-
-/* Telas internas: coluna principal larga e coluna lateral estreita */
 
 .layout-colunas {
     display: flex;
@@ -382,8 +365,6 @@ textarea {
     font-size: 14px;
 }
 
-/* Tabela */
-
 .tabela-rolagem {
     overflow-x: auto;
     margin-top: 20px;
@@ -416,12 +397,10 @@ textarea {
     background-color: var(--papel-2);
 }
 
-/* Sobre papel-2 o --apagado fica abaixo de 4.5:1 */
 .tabela tr.selecionada .situacao-encerrada {
     color: var(--tinta-suave);
 }
 
-/* No celular a tabela mostra só nº, assunto e situação; o resto aparece no detalhe */
 .coluna-opcional {
     display: none;
 }
@@ -467,8 +446,6 @@ textarea {
     text-decoration: underline;
 }
 
-/* Situação do caso: quadrado de 8px que difere também em claridade, sempre com o texto ao lado */
-
 .situacao {
     display: inline-flex;
     align-items: center;
@@ -510,8 +487,6 @@ textarea {
     border-color: var(--apagado);
 }
 
-/* Linha de situação: concluídas em tinta, atual em dourado, futuras em filete */
-
 .linha-situacao {
     list-style: none;
     display: grid;
@@ -550,8 +525,6 @@ textarea {
     background: var(--gradiente-ouro);
 }
 
-/* Detalhe do caso */
-
 .detalhe {
     display: flex;
     flex-direction: column;
@@ -575,8 +548,6 @@ textarea {
     font-size: 13px;
     color: var(--tinta-suave);
 }
-
-/* Formulário de nova solicitação */
 
 .grupo {
     border: 0;
@@ -665,8 +636,6 @@ textarea {
     outline-offset: 2px;
 }
 
-/* Painel do atendente */
-
 .filtros {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -700,7 +669,6 @@ textarea {
     color: var(--tinta-suave);
 }
 
-/* Urgência alta ganha o sublinhado dourado do Design.md */
 .urgencia-alta {
     font-weight: 600;
     text-decoration: underline;
@@ -714,7 +682,6 @@ textarea {
     white-space: nowrap;
 }
 
-/* Filete de 2px em tinta acima dos blocos importantes (Design.md) */
 .form-status {
     margin-top: 0;
     padding-top: 28px;
@@ -731,8 +698,6 @@ textarea {
     border: 1px solid var(--filete);
     background-color: var(--campo);
 }
-
-/* Chat: balão do cliente em tinta, do escritório em papel-2, cantos retos */
 
 .conversa {
     display: flex;
@@ -794,8 +759,6 @@ textarea {
     border-color: var(--filete);
 }
 
-/* Tablet: a tabela volta a ter todas as colunas */
-
 @media (min-width: 600px) {
     .coluna-opcional {
         display: table-cell;
@@ -818,8 +781,6 @@ textarea {
         min-width: 720px;
     }
 }
-
-/* Desktop */
 
 @media (min-width: 900px) {
     .titulo-pagina.titulo-painel {

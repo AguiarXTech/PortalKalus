@@ -46,7 +46,6 @@ function iniciarPagina(usuario, usuarioFirebase) {
   carregarCasos();
 }
 
-// A tela começa pelo que pede ação do cliente (Design.md, seção 6)
 function escreverBoasVindas(casos) {
   const esperando = casos.filter(caso => caso.status === 'aguardando_cliente');
 
@@ -122,7 +121,6 @@ function carregarCasos(idParaAbrir) {
       }
       mostrarCasos(casos);
 
-      // Abre o caso pedido; senão, o que espera o cliente; senão, o mais recente
       const esperando = casos.find(caso => caso.status === 'aguardando_cliente');
       const id = idParaAbrir || casoAberto || (esperando ? esperando.id : (casos[0] ? casos[0].id : null));
       if (id) {
@@ -176,7 +174,6 @@ function abrirCaso(id, rolarAteDetalhe) {
       mostrarDetalhe(caso);
       marcarSelecionada(caso.id);
 
-      // No celular o detalhe fica abaixo da tabela
       if (rolarAteDetalhe && window.innerWidth < 900) {
         detalheCaso.scrollIntoView();
       }
@@ -241,7 +238,6 @@ function enviarSolicitacao(evento) {
     });
 }
 
-// A mensagem nova aparece sozinha na lista, porque ouvirConversa está escutando o Firestore
 function enviarNoChat(evento) {
   evento.preventDefault();
   mensagemChat.hidden = true;

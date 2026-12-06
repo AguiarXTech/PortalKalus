@@ -15,7 +15,6 @@ function listarCasosDoCliente($pdo, $clienteId) {
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// O WHERE recebe só os filtros escolhidos; os valores vão sempre pelo "?"
 function listarFila($pdo, $status, $areaId, $urgencia, $busca) {
     $sql = "SELECT s.id, s.titulo, s.urgencia, s.status, s.criado_em,
                    a.nome AS area, c.nome AS cliente, r.nome AS responsavel
@@ -26,7 +25,6 @@ function listarFila($pdo, $status, $areaId, $urgencia, $busca) {
              WHERE 1 = 1";
     $valores = [];
 
-    // "Em aberto" é tudo o que ainda não foi encerrado
     if ($status === 'em_aberto') {
         $sql .= " AND s.status <> 'encerrada'";
     } elseif ($status !== '') {
@@ -44,7 +42,6 @@ function listarFila($pdo, $status, $areaId, $urgencia, $busca) {
         $valores[] = $urgencia;
     }
 
-    // A busca procura no assunto, no nome do cliente e no número
     if ($busca !== '') {
         $sql .= " AND (s.titulo LIKE ? OR c.nome LIKE ? OR s.id = ?)";
         $valores[] = '%' . $busca . '%';
@@ -52,7 +49,6 @@ function listarFila($pdo, $status, $areaId, $urgencia, $busca) {
         $valores[] = (int) $busca;
     }
 
-    // Mais urgente primeiro; na mesma urgência, quem chegou antes
     $sql .= " ORDER BY FIELD(s.urgencia, 'alta', 'media', 'baixa'), s.criado_em, s.id";
 
     $stmt = $pdo->prepare($sql);
@@ -91,11 +87,9 @@ function listarHistorico($pdo, $solicitacaoId) {
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// A solicitação e o histórico mudam juntos: se um falhar, o rollBack desfaz o outro
 function mudarSituacao($pdo, $id, $statusNovo, $proximoPasso, $atendenteId, $observacao) {
     $pdo->beginTransaction();
     try {
-        // FOR UPDATE trava a linha até o commit, para dois atendentes não salvarem ao mesmo tempo
         $atual = $pdo->prepare("SELECT status FROM solicitacoes WHERE id = ? FOR UPDATE");
         $atual->execute([$id]);
         $statusAnterior = $atual->fetchColumn();

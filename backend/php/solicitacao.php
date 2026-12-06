@@ -6,7 +6,6 @@ require 'dados_solicitacoes.php';
 
 header('Content-Type: application/json');
 
-// GET: detalhe de uma solicitação com o histórico de mudanças
 $usuario = buscarUsuarioPorUid($pdo, $_GET['uid'] ?? '');
 
 if (!$usuario) {
@@ -15,7 +14,6 @@ if (!$usuario) {
 
 $caso = buscarSolicitacao($pdo, (int) ($_GET['id'] ?? 0));
 
-// Para o cliente, o caso de outra pessoa é tratado como inexistente
 if (!$caso || ($usuario['perfil'] === 'cliente' && $caso['cliente_id'] != $usuario['id'])) {
     responderErro(404, 'Solicitação não encontrada.');
 }

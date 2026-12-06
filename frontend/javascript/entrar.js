@@ -37,7 +37,6 @@ function esconderErro() {
   mensagemErro.hidden = true;
 }
 
-// Os erros do Firebase vêm em inglês; aqui viram frases que o cliente entende
 function traduzirErro(erro) {
   const mensagens = {
     'auth/invalid-credential': 'E-mail ou senha incorretos.',
@@ -72,7 +71,6 @@ function entrar() {
     .catch(erro => mostrarErro(traduzirErro(erro)));
 }
 
-// A conta nasce no Firebase (login) e o cadastro com perfil nasce no MySQL (pelo PHP)
 function criarConta() {
   createUserWithEmailAndPassword(auth, campoEmail.value.trim(), campoSenha.value)
     .then(credencial => fetch('../../backend/php/usuarios.php', {

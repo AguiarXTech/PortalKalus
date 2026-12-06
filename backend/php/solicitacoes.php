@@ -6,7 +6,6 @@ require 'dados_solicitacoes.php';
 
 header('Content-Type: application/json');
 
-// O cliente não digita título: usamos o começo do relato, cortando na última palavra inteira
 function gerarTitulo($texto) {
     if (mb_strlen($texto) <= 80) {
         return $texto;
@@ -16,7 +15,6 @@ function gerarTitulo($texto) {
     return ($espaco ? mb_substr($corte, 0, $espaco) : $corte) . '...';
 }
 
-// POST: cliente abre uma solicitação
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $dados = json_decode(file_get_contents('php://input'), true);
     $usuario = buscarUsuarioPorUid($pdo, $dados['uid'] ?? '');
@@ -50,7 +48,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-// GET: o atendente recebe a fila com os filtros; o cliente, só as próprias solicitações
 $usuario = buscarUsuarioPorUid($pdo, $_GET['uid'] ?? '');
 
 if (!$usuario) {

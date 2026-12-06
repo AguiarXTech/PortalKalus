@@ -10,7 +10,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     responderErro(405, 'Use POST.');
 }
 
-// POST: o atendente assume o caso e muda a situação; quem salva vira o responsável
 $dados = json_decode(file_get_contents('php://input'), true);
 $usuario = buscarUsuarioPorUid($pdo, $dados['uid'] ?? '');
 
@@ -37,7 +36,6 @@ if (mb_strlen($proximoPasso) > 255 || mb_strlen($observacao) > 255) {
     responderErro(400, 'Próximo passo e observação podem ter até 255 caracteres.');
 }
 
-// Campo vazio vira NULL no banco, como nos casos que ainda não têm próximo passo
 mudarSituacao($pdo, $caso['id'], $status,
     $proximoPasso === '' ? null : $proximoPasso,
     $usuario['id'],

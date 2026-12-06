@@ -54,7 +54,6 @@ function iniciarPagina(usuario, usuarioFirebase) {
   carregarFila();
 }
 
-// O que está sem responsável vem primeiro na leitura da tela (Design.md, seção 6)
 function escreverResumo(casos) {
   const semResponsavel = casos.filter(caso => !caso.responsavel && caso.status !== 'encerrada').length;
 
@@ -127,7 +126,6 @@ function mostrarFila(casos) {
   casos.forEach(caso => linhasFila.appendChild(criarLinha(caso)));
 }
 
-// Cada filtro vai na URL; a busca passa por encodeURIComponent por causa de acentos e espaços
 function carregarFila() {
   const urgencia = formFiltros.querySelector('input[name="urgencia"]:checked').value;
   const endereco = API + 'solicitacoes.php?uid=' + uid +
@@ -147,7 +145,6 @@ function carregarFila() {
       }
       mostrarFila(casos);
 
-      // Mantém o caso que estava aberto; na primeira vez, abre o primeiro da fila
       const id = casoAberto || (casos[0] ? casos[0].id : null);
       if (id) {
         abrirCaso(id, false);
@@ -187,7 +184,6 @@ function mostrarDetalhe(caso) {
   detalheConteudo.hidden = false;
 }
 
-// O formulário começa com a situação e o próximo passo atuais; quem salva vira o responsável
 function preencherFormStatus(caso) {
   statusDoCaso = caso.status;
   campoStatus.value = caso.status;
@@ -206,7 +202,6 @@ function preencherFormStatus(caso) {
   }
 }
 
-// Aviso automático no chat: o MySQL guarda a situação, o Firestore leva o aviso na hora ao cliente
 function avisarNoChat(id, statusNovo, proximoPasso) {
   let texto = 'Sua solicitação nº ' + formatarNumero(id) + ' passou para ' + nomeSituacao(statusNovo, true) + '.';
   if (proximoPasso) {
@@ -271,7 +266,6 @@ function salvarStatus(evento) {
       if (statusNovo !== statusAnterior) {
         avisarNoChat(dados.id, statusNovo, proximoPasso);
       }
-      // Recarrega a fila e o detalhe para mostrar o responsável e o histórico novos
       carregarFila();
     })
     .catch(() => {
@@ -292,7 +286,6 @@ function abrirCaso(id, rolarAteDetalhe) {
       mostrarDetalhe(caso);
       marcarSelecionada(caso.id);
 
-      // No celular o detalhe fica abaixo da tabela
       if (rolarAteDetalhe && window.innerWidth < 900) {
         detalheCaso.scrollIntoView();
       }
@@ -313,7 +306,6 @@ function carregarAreas() {
     });
 }
 
-// Selects e botões de urgência filtram assim que mudam; a busca filtra no Enter ou em "Pesquisar"
 formFiltros.addEventListener('change', function (evento) {
   if (evento.target !== filtroBusca) {
     carregarFila();
