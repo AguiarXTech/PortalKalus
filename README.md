@@ -87,3 +87,5 @@ Também é possível criar uma conta nova na aba "Criar conta". Toda conta nova 
 5. Abra `http://localhost/PortalKalus/` e entre com as contas de teste.
 
 O Firebase é o mesmo do site publicado, então as contas de teste funcionam também no XAMPP. O `banco.sql` já traz os usuários de teste com os `uid` dessas contas e três casos de exemplo. Rodar o script de novo volta o banco ao estado inicial.
+
+Atenção: como o Firebase é o mesmo, a conversa do caso nº 4 no XAMPP é a mesma conversa do caso nº 4 no site publicado. Para testar localmente sem misturar, use outro projeto do Firebase (troque a configuração em `frontend/javascript/firebase.js`).
