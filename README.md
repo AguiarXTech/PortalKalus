@@ -6,7 +6,9 @@ O portal foi feito para a Kamilly Oliveira, que está se formando em Direito. O 
 
 ## Site publicado
 
-**Link:** _(a preencher depois da publicação na Freehostia)_
+**Link:** https://portalkalus.infinityfreeapp.com
+
+Hospedado no InfinityFree. O professor indicou a Freehostia, mas o plano grátis dela exige um domínio próprio e não oferece subdomínio grátis; o InfinityFree tem o mesmo tipo de servidor (PHP e MySQL) e dá o subdomínio.
 
 ## Contas de teste
 

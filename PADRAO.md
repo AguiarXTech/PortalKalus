@@ -7,7 +7,7 @@ Versão 2, de 05/12/2026. Status: **aguardando confirmação**. Nenhum código d
 1. Os slides do professor vêm primeiro. Depois, as atividades de `web1` (08, 09, 10 e IntegracaoIA) e o `10_DWI.pdf`.
 2. Quando não houver exemplo, usar o jeito mais simples e comum que mantenha esse padrão.
 3. O professor vai ler, usar e testar. O código precisa ser curto, fácil de explicar e fácil de rodar.
-4. Prazo: 10 dias. Hospedagem: **Freehostia**, pedida pelo professor no lugar do InfinityFree.
+4. Prazo: 10 dias. Hospedagem: o professor pediu a **Freehostia**, mas o plano grátis dela exige domínio próprio. O site foi publicado no **InfinityFree** (`portalkalus.infinityfreeapp.com`), que tem PHP e MySQL e dá subdomínio grátis.
 
 ## 1. Separação de funções (slide "A Regra de Ouro")
 
@@ -115,11 +115,11 @@ echo json_encode(listarCasosDoCliente($pdo, $usuario['id']));
 - **Sucesso:** devolve os dados direto, como no slide.
 - **Erro:** `{"erro": "mensagem"}` com o código HTTP certo (400, 401, 403 ou 404).
 - **Entrada:** no POST, `json_decode(file_get_contents('php://input'), true)`; no GET, `$_GET`.
-- PHP escrito para funcionar da versão 7 em diante, porque a versão da Freehostia ainda não foi confirmada.
+- PHP escrito para funcionar da versão 7 em diante, para rodar em qualquer hospedagem grátis.
 
 ## 4. Como o PHP sabe quem é o usuário
 
-O plano grátis da Freehostia, segundo análises de hospedagem, bloqueia conexões de saída. Sem isso, o PHP não consegue buscar no Google as chaves que conferem o token do Firebase.
+As hospedagens grátis (Freehostia e InfinityFree), segundo análises de hospedagem, bloqueiam conexões de saída. Sem isso, o PHP não consegue buscar no Google as chaves que conferem o token do Firebase.
 
 Por isso o caminho mais simples é este:
 
@@ -232,16 +232,18 @@ Simplificações:
 ## 10. Para o professor testar
 
 O README traz:
-- o link do site na Freehostia;
+- o link do site no InfinityFree;
 - as contas de teste (cliente e atendente, com senha);
 - um roteiro de 2 minutos: entrar como cliente e abrir um caso; numa janela anônima, entrar como atendente, assumir o caso e mudar a situação; ver a mensagem chegar na hora;
 - como rodar no XAMPP: importar `bd/banco.sql`, copiar `backend/php/conexao.exemplo.php` para `backend/php/conexao.php` e abrir `localhost`.
 
-## 11. Freehostia: conferir no dia 1
+## 11. Publicação no InfinityFree
 
-- **Limites do plano grátis:** 1 banco MySQL de 10 MB, 250 MB de disco, 500 KB por arquivo e, segundo análises de terceiros, sem conexões de saída.
-- **Versão do PHP e do MySQL:** confirmar no painel e rodar o `bd/banco.sql` logo de cara.
-- **Login do Firebase no site publicado:** testar cedo. O domínio da Freehostia precisa estar na lista de domínios autorizados do Firebase, e o site grátis talvez não tenha HTTPS.
+- **Por que não a Freehostia:** o plano grátis dela exige um domínio próprio; não há subdomínio grátis.
+- **Site:** `https://portalkalus.infinityfreeapp.com` (conta `if0_43623953`), arquivos em `htdocs`.
+- **Banco:** `if0_43623953_kalus` em `sql205.infinityfree.com`, criado pelo painel e preenchido com o `bd/banco.sql` pelo phpMyAdmin.
+- **Conexão:** o `conexao.php` do servidor tem os dados desse banco e fica só no servidor, fora do Git.
+- **Firebase:** o domínio do site está na lista de domínios autorizados do Authentication.
 
 ## 12. Decisões fechadas
 
