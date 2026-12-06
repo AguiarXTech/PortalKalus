@@ -70,7 +70,8 @@ function criarSolicitacao($pdo, $clienteId, $areaId, $titulo, $descricao, $urgen
 function buscarSolicitacao($pdo, $id) {
     $stmt = $pdo->prepare("SELECT s.id, s.cliente_id, s.responsavel_id, s.titulo, s.descricao, s.urgencia, s.status,
                                   s.proximo_passo, s.criado_em, a.nome AS area,
-                                  c.nome AS cliente, c.telefone, r.nome AS responsavel
+                                  c.nome AS cliente, c.telefone, c.firebase_uid AS cliente_uid,
+                                  r.nome AS responsavel
                              FROM solicitacoes s
                              JOIN areas_direito a ON a.id = s.area_id
                              JOIN usuarios c ON c.id = s.cliente_id

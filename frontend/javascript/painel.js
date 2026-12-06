@@ -1,5 +1,6 @@
 import { exigirPerfil, sair } from './firebase.js';
 import { API, nomesUrgencia, nomeSituacao, formatarNumero, formatarData, criarSituacao, preencherLinhaSituacao, preencherHistorico } from './comum.js';
+import { ouvirConversa, enviarMensagem } from './chat.js';
 
 const nomeUsuario = document.getElementById('nome-usuario');
 const textoFila = document.getElementById('texto-fila');
@@ -27,9 +28,17 @@ const mensagemStatus = document.getElementById('mensagem-status');
 const sucessoStatus = document.getElementById('sucesso-status');
 const botaoStatus = document.getElementById('botao-status');
 
+const listaChat = document.getElementById('chat-mensagens');
+const formChat = document.getElementById('form-chat');
+const campoChat = document.getElementById('campo-chat');
+const mensagemChat = document.getElementById('mensagem-chat');
+const botaoChat = document.getElementById('botao-chat');
+
 let uid = '';
 let atendenteId = 0;
+let nomeAtendente = '';
 let casoAberto = null;
+let statusDoCaso = '';
 
 function mostrarAviso(elemento, texto) {
   elemento.textContent = texto;
@@ -39,6 +48,7 @@ function mostrarAviso(elemento, texto) {
 function iniciarPagina(usuario, usuarioFirebase) {
   uid = usuarioFirebase.uid;
   atendenteId = usuario.id;
+  nomeAtendente = usuario.nome;
   nomeUsuario.textContent = usuario.nome;
   carregarAreas();
   carregarFila();
@@ -169,6 +179,7 @@ function mostrarDetalhe(caso) {
   document.getElementById('detalhe-relato').textContent = caso.descricao;
   preencherHistorico(document.getElementById('detalhe-historico'), caso, false);
   preencherFormStatus(caso);
+  ouvirConversa(caso.id, caso.cliente_uid, listaChat);
 
   detalheVazio.hidden = true;
   detalheConteudo.hidden = false;
@@ -176,6 +187,7 @@ function mostrarDetalhe(caso) {
 
 // O formulário começa com a situação e o próximo passo atuais; quem salva vira o responsável
 function preencherFormStatus(caso) {
+  statusDoCaso = caso.status;
   campoStatus.value = caso.status;
   campoProximo.value = caso.proximo_passo || '';
   campoObservacao.value = '';
@@ -192,6 +204,37 @@ function preencherFormStatus(caso) {
   }
 }
 
+// Aviso automático no chat: o MySQL guarda a situação, o Firestore leva o aviso na hora ao cliente
+function avisarNoChat(id, statusNovo, proximoPasso) {
+  let texto = 'Sua solicitação nº ' + formatarNumero(id) + ' passou para ' + nomeSituacao(statusNovo, true) + '.';
+  if (proximoPasso) {
+    texto = texto + ' Próximo passo: ' + proximoPasso;
+  }
+
+  enviarMensagem(id, uid, nomeAtendente, texto)
+    .catch(() => mostrarAviso(mensagemStatus, 'A situação foi salva, mas o aviso no chat não foi enviado.'));
+}
+
+function enviarNoChat(evento) {
+  evento.preventDefault();
+  mensagemChat.hidden = true;
+  const texto = campoChat.value.trim();
+  if (texto === '' || !casoAberto) {
+    return;
+  }
+  botaoChat.disabled = true;
+
+  enviarMensagem(casoAberto, uid, nomeAtendente, texto)
+    .then(() => {
+      campoChat.value = '';
+      botaoChat.disabled = false;
+    })
+    .catch(() => {
+      botaoChat.disabled = false;
+      mostrarAviso(mensagemChat, 'A mensagem não foi enviada. Tente de novo.');
+    });
+}
+
 function salvarStatus(evento) {
   evento.preventDefault();
   mensagemStatus.hidden = true;
@@ -199,6 +242,8 @@ function salvarStatus(evento) {
   botaoStatus.disabled = true;
 
   const statusNovo = campoStatus.value;
+  const statusAnterior = statusDoCaso;
+  const proximoPasso = campoProximo.value.trim();
 
   fetch(API + 'status.php', {
     method: 'POST',
@@ -207,7 +252,7 @@ function salvarStatus(evento) {
       uid: uid,
       id: casoAberto,
       status: statusNovo,
-      proximo_passo: campoProximo.value.trim(),
+      proximo_passo: proximoPasso,
       observacao: campoObservacao.value.trim()
     })
   })
@@ -220,6 +265,10 @@ function salvarStatus(evento) {
       }
       mostrarAviso(sucessoStatus, 'Solicitação nº ' + formatarNumero(dados.id) +
         ' atualizada. O cliente já vê a situação ' + nomeSituacao(statusNovo, false) + '.');
+
+      if (statusNovo !== statusAnterior) {
+        avisarNoChat(dados.id, statusNovo, proximoPasso);
+      }
       // Recarrega a fila e o detalhe para mostrar o responsável e o histórico novos
       carregarFila();
     })
@@ -275,6 +324,7 @@ formFiltros.addEventListener('submit', function (evento) {
 });
 
 formStatus.addEventListener('submit', salvarStatus);
+formChat.addEventListener('submit', enviarNoChat);
 document.getElementById('botao-sair').addEventListener('click', sair);
 
 exigirPerfil('atendente', iniciarPagina);

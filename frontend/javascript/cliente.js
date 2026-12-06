@@ -1,5 +1,6 @@
 import { exigirPerfil, sair } from './firebase.js';
 import { API, formatarNumero, formatarData, criarSituacao, nomeSituacao, preencherLinhaSituacao, preencherHistorico } from './comum.js';
+import { ouvirConversa, enviarMensagem } from './chat.js';
 
 const nomeUsuario = document.getElementById('nome-usuario');
 const tituloBoasVindas = document.getElementById('titulo-boas-vindas');
@@ -20,7 +21,14 @@ const detalheCaso = document.getElementById('detalhe-caso');
 const detalheVazio = document.getElementById('detalhe-vazio');
 const detalheConteudo = document.getElementById('detalhe-conteudo');
 
+const listaChat = document.getElementById('chat-mensagens');
+const formChat = document.getElementById('form-chat');
+const campoChat = document.getElementById('campo-chat');
+const mensagemChat = document.getElementById('mensagem-chat');
+const botaoChat = document.getElementById('botao-chat');
+
 let uid = '';
+let nomeCompleto = '';
 let primeiroNome = '';
 let casoAberto = null;
 
@@ -31,6 +39,7 @@ function mostrarAviso(elemento, texto) {
 
 function iniciarPagina(usuario, usuarioFirebase) {
   uid = usuarioFirebase.uid;
+  nomeCompleto = usuario.nome;
   primeiroNome = usuario.nome.split(' ')[0];
   nomeUsuario.textContent = usuario.nome;
   carregarAreas();
@@ -147,6 +156,7 @@ function mostrarDetalhe(caso) {
   document.getElementById('detalhe-responsavel').textContent = caso.responsavel || 'Ainda sem responsável';
   document.getElementById('detalhe-relato').textContent = caso.descricao;
   preencherHistorico(document.getElementById('detalhe-historico'), caso, true);
+  ouvirConversa(caso.id, caso.cliente_uid, listaChat);
 
   detalheVazio.hidden = true;
   detalheConteudo.hidden = false;
@@ -229,7 +239,29 @@ function enviarSolicitacao(evento) {
     });
 }
 
+// A mensagem nova aparece sozinha na lista, porque ouvirConversa está escutando o Firestore
+function enviarNoChat(evento) {
+  evento.preventDefault();
+  mensagemChat.hidden = true;
+  const texto = campoChat.value.trim();
+  if (texto === '' || !casoAberto) {
+    return;
+  }
+  botaoChat.disabled = true;
+
+  enviarMensagem(casoAberto, uid, nomeCompleto, texto)
+    .then(() => {
+      campoChat.value = '';
+      botaoChat.disabled = false;
+    })
+    .catch(() => {
+      botaoChat.disabled = false;
+      mostrarAviso(mensagemChat, 'A mensagem não foi enviada. Tente de novo.');
+    });
+}
+
 formSolicitacao.addEventListener('submit', enviarSolicitacao);
+formChat.addEventListener('submit', enviarNoChat);
 document.getElementById('botao-sair').addEventListener('click', sair);
 
 exigirPerfil('cliente', iniciarPagina);

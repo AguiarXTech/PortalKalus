@@ -114,6 +114,18 @@
             <dd><ul id="detalhe-historico" class="historico"></ul></dd>
           </div>
         </dl>
+        <section class="conversa">
+          <h3 class="rotulo">Conversa com o escritório</h3>
+          <ul id="chat-mensagens" class="mensagens" aria-live="polite"></ul>
+          <form id="form-chat" class="form-chat">
+            <div class="campo">
+              <label for="campo-chat" class="rotulo">Sua mensagem</label>
+              <textarea id="campo-chat" maxlength="1000" required placeholder="Escreva para a equipe do escritório"></textarea>
+            </div>
+            <p id="mensagem-chat" class="aviso-erro" role="alert" hidden></p>
+            <button type="submit" id="botao-chat" class="botao">Enviar</button>
+          </form>
+        </section>
       </div>
     </aside>
   </div>

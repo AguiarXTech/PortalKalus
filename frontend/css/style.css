@@ -701,10 +701,11 @@ textarea {
     white-space: nowrap;
 }
 
+/* Filete de 2px em tinta acima dos blocos importantes (Design.md) */
 .form-status {
     margin-top: 0;
     padding-top: 28px;
-    border-top: 1px solid var(--filete);
+    border-top: 2px solid var(--tinta);
 }
 
 .form-status textarea {
@@ -715,6 +716,67 @@ textarea {
     padding: 24px;
     border: 1px solid var(--filete);
     background-color: var(--campo);
+}
+
+/* Chat: balão do cliente em tinta, do escritório em papel-2, cantos retos */
+
+.conversa {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 28px;
+    border-top: 2px solid var(--tinta);
+}
+
+.mensagens {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.mensagem {
+    align-self: flex-start;
+    max-width: 85%;
+}
+
+.mensagem-cliente {
+    align-self: flex-end;
+}
+
+.balao {
+    padding: 10px 14px;
+    background-color: var(--papel-2);
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.mensagem-cliente .balao {
+    background-color: var(--tinta);
+    color: var(--preto-texto);
+}
+
+.autor-mensagem {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--apagado);
+}
+
+.mensagem-cliente .autor-mensagem {
+    text-align: right;
+}
+
+.form-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-chat textarea {
+    min-height: 80px;
 }
 
 /* Desktop */
