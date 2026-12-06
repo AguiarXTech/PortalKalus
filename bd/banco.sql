@@ -52,8 +52,8 @@ INSERT INTO areas_direito (nome) VALUES
 
 -- Contas de teste: o firebase_uid é o que o Firebase Authentication mostra para cada conta
 INSERT INTO usuarios (firebase_uid, nome, email, telefone, perfil) VALUES
-  ('UID_DA_CLIENTE_TESTE', 'Mariana Costa', 'cliente@example.com', '(33) 99999-0001', 'cliente'),
-  ('UID_DA_ATENDENTE_TESTE', 'Paula Reis', 'atendente@example.com', '(33) 99999-0002', 'atendente');
+  ('1ypgjstYKXdjgZ6iiG5ibvymCNu1', 'Mariana Costa', 'teste@gmail.com', '(33) 99999-0001', 'cliente'),
+  ('xK76GZg2leZmMDc7WJ9R9GGv5bB2', 'Paula Reis', 'atendente@gmail.com', '(33) 99999-0002', 'atendente');
 
 -- Casos fictícios para a fila e a lista não abrirem vazias
 -- As datas ficam no passado, contadas a partir do dia em que o script roda

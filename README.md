@@ -12,8 +12,8 @@ O portal foi feito para a Kamilly Oliveira, que está se formando em Direito. O 
 
 | Perfil | E-mail | Senha |
 |---|---|---|
-| Cliente | `cliente@example.com` | _(a preencher)_ |
-| Atendente | `atendente@example.com` | _(a mesma da cliente)_ |
+| Cliente (Mariana Costa) | `teste@gmail.com` | _(a preencher)_ |
+| Atendente (Paula Reis) | `atendente@gmail.com` | _(a mesma da cliente)_ |
 
 Também é possível criar uma conta nova na aba "Criar conta". Toda conta nova entra como cliente.
 
