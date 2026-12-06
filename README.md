@@ -33,7 +33,7 @@ Também é possível criar uma conta nova na aba "Criar conta". Toda conta nova 
 | Requisito | Onde está |
 |---|---|
 | HTML, CSS e JavaScript na interface | `frontend/html`, `frontend/css/style.css` e `frontend/javascript` |
-| Firebase usado direto pelo JavaScript | Login em `entrar.js` e `firebase.js` (Authentication); chat em `chat.js` (Cloud Firestore com `onSnapshot`) |
+| Firebase usado direto pelo JavaScript | Login em `entrar.js` e `firebase.js` (Authentication); chat em `conversa.js` (Cloud Firestore com `onSnapshot`) |
 | Segundo banco acessado só pelo PHP com PDO | MySQL em `backend/php`, sempre com prepared statements |
 | Comunicação por AJAX | `fetch()` com JSON em `entrar.js`, `cliente.js`, `painel.js` e `firebase.js` (aparece na aba Rede do DevTools) |
 | Responsabilidades separadas | Interface no `frontend`; processamento nos arquivos PHP que recebem o pedido (`solicitacoes.php`, `status.php` e outros); acesso a dados em `dados_usuarios.php` e `dados_solicitacoes.php`, os únicos com SQL |
@@ -74,7 +74,7 @@ Também é possível criar uma conta nova na aba "Criar conta". Toda conta nova 
 ├── frontend/
 │   ├── html/             index.html (entrar e criar conta), cliente.html, painel.html
 │   ├── css/style.css     variáveis de cor e classes de todas as telas
-│   ├── javascript/       firebase.js, comum.js, chat.js, entrar.js, cliente.js, painel.js
+│   ├── javascript/       firebase.js, comum.js, conversa.js, entrar.js, cliente.js, painel.js
 │   └── imagens/          logos
 ├── backend/php/          conexao, resposta, dados_* e as rotas (areas, usuarios, solicitacoes, solicitacao, status)
 └── bd/                   banco.sql e firestore.rules

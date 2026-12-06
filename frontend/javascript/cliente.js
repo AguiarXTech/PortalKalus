@@ -1,6 +1,6 @@
 import { exigirPerfil, sair } from './firebase.js';
 import { API, formatarNumero, formatarData, criarSituacao, nomeSituacao, preencherLinhaSituacao, preencherHistorico } from './comum.js';
-import { ouvirConversa, enviarMensagem } from './chat.js';
+import { ouvirConversa, enviarMensagem } from './conversa.js';
 
 const nomeUsuario = document.getElementById('nome-usuario');
 const tituloBoasVindas = document.getElementById('titulo-boas-vindas');

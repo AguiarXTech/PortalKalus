@@ -1,3 +1,6 @@
+-- Horário de Brasília nas datas dos casos de exemplo
+SET time_zone = '-03:00';
+
 -- Apaga na ordem inversa das chaves estrangeiras, para poder importar de novo
 DROP TABLE IF EXISTS historico_status;
 DROP TABLE IF EXISTS solicitacoes;

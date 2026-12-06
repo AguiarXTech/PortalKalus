@@ -1,4 +1,5 @@
 // Chat em tempo real: o JavaScript fala direto com o Firestore, sem passar pelo PHP
+// O nome não leva a palavra "chat" porque o InfinityFree bloqueia (erro 403) endereços com ela
 import { db } from './firebase.js';
 import { collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 

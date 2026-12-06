@@ -190,7 +190,7 @@ AtividadeFinal-ProjetoKamillyOliveira/
 │   ├── javascript/
 │   │   ├── firebase.js            configuração, Auth e Firestore
 │   │   ├── comum.js               nomes das situações, datas, linha de situação e histórico
-│   │   ├── chat.js                ouvir e enviar mensagens
+│   │   ├── conversa.js            ouvir e enviar mensagens do chat (o InfinityFree bloqueia endereços com "chat")
 │   │   ├── entrar.js
 │   │   ├── cliente.js
 │   │   └── painel.js
