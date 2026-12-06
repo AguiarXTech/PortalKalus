@@ -18,6 +18,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!buscarUsuarioPorUid($pdo, $uid)) {
+        // O e-mail é único no MySQL; sem essa conferência o INSERT falharia sem uma mensagem clara
+        if (emailJaCadastrado($pdo, $email)) {
+            responderErro(400, 'Este e-mail já está cadastrado no portal com outra conta.');
+        }
         criarCliente($pdo, $uid, $nome, $email, $telefone);
     }
 
