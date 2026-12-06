@@ -225,7 +225,7 @@ Fica do `Design.md`:
 
 Simplificações:
 - sem a textura de fundo;
-- a logo aparece só sobre fundo claro, porque não há versão negativa;
+- a logo tem 3 versões geradas do arquivo original: completa, negativa (para a faixa preta) e só a palavra (cabeçalho);
 - as cores das telas de referência que estão fora da paleta são trocadas pela variável mais próxima;
 - uma exceção: `--preto-apagado` (`#A9A397`, tirada das telas de referência), usada nos rótulos sobre a faixa preta. A cor `--apagado` ali teria contraste abaixo de 4.5:1, e o Design.md exige esse mínimo.
 
