@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar | KALUS Escritório de Advocacia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="pagina-entrar">
+  <section class="faixa-preta lado-marca">
+    <img src="../imagens/logo-negativa.png" alt="KALUS Escritório de Advocacia" class="logo-entrada">
+    <p class="rotulo">Portal do cliente</p>
+    <h1 class="titulo-pagina">Seu caso, <em>sem</em> precisar ligar para perguntar.</h1>
+    <div class="filete-ouro"></div>
+  </section>
+
+  <main class="lado-formulario">
+    <div class="abas">
+      <button type="button" id="aba-entrar" class="aba ativa">Entrar</button>
+      <button type="button" id="aba-criar" class="aba">Criar conta</button>
+    </div>
+
+    <form id="form-entrar" class="formulario">
+      <div id="campos-cadastro" class="formulario" hidden>
+        <div class="campo">
+          <label for="campo-nome" class="rotulo">Nome completo</label>
+          <input type="text" id="campo-nome" autocomplete="name">
+        </div>
+        <div class="campo">
+          <label for="campo-telefone" class="rotulo">Telefone</label>
+          <input type="tel" id="campo-telefone" autocomplete="tel" placeholder="(33) 99999-0000">
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="campo-email" class="rotulo">E-mail</label>
+        <input type="email" id="campo-email" autocomplete="email" required>
+      </div>
+      <div class="campo">
+        <label for="campo-senha" class="rotulo">Senha</label>
+        <input type="password" id="campo-senha" autocomplete="current-password" minlength="6" required>
+      </div>
+
+      <p id="mensagem-erro" class="aviso-erro" role="alert" hidden></p>
+
+      <button type="submit" id="botao-enviar" class="botao-principal">Entrar →</button>
+      <p class="formulario-texto-final">Seus dados ficam protegidos e só a equipe do escritório vê o que você enviar.</p>
+    </form>
+
+    <dl class="dados-escritorio">
+      <div>
+        <dt class="rotulo">Atendimento</dt>
+        <dd>Segunda a sexta, das 8h às 18h</dd>
+      </div>
+      <div>
+        <dt class="rotulo">Endereço</dt>
+        <dd>Rua das Acácias, 120, Centro, Guanhães (endereço ilustrativo)</dd>
+      </div>
+    </dl>
+  </main>
+
+  <script type="module" src="../javascript/entrar.js"></script>
+</body>
+</html>

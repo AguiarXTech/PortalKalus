@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do atendente | KALUS Escritório de Advocacia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="cabecalho">
+    <img src="../imagens/logo-nome.png" alt="KALUS" class="logo-cabecalho">
+    <nav class="navegacao" aria-label="Principal">
+      <a href="painel.html" class="ativo">Fila</a>
+    </nav>
+    <div class="cabecalho-usuario">
+      <span id="nome-usuario"></span>
+      <button type="button" id="botao-sair" class="botao-contorno">Sair</button>
+    </div>
+  </header>
+
+  <div class="conteudo layout-colunas">
+    <main class="coluna-principal">
+      <p class="rotulo">Painel do atendente</p>
+      <h1 class="titulo-pagina titulo-painel">Fila de solicitações</h1>
+      <div class="filete-ouro"></div>
+      <p id="texto-fila" class="texto-apoio">Carregando a fila.</p>
+
+      <form id="form-filtros" class="filtros" role="search">
+        <div class="campo campo-largo">
+          <label for="filtro-busca" class="rotulo">Buscar</label>
+          <div class="busca">
+            <input type="search" id="filtro-busca" placeholder="Nº, assunto ou nome do cliente">
+            <button type="submit" class="botao">Pesquisar</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="filtro-situacao" class="rotulo">Situação</label>
+          <select id="filtro-situacao">
+            <option value="em_aberto">Em aberto</option>
+            <option value="aberta">Aberta</option>
+            <option value="em_analise">Em análise</option>
+            <option value="aguardando_cliente">Aguardando cliente</option>
+            <option value="agendada">Agendada</option>
+            <option value="encerrada">Encerrada</option>
+            <option value="">Todas</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="filtro-area" class="rotulo">Área</label>
+          <select id="filtro-area">
+            <option value="0">Todas</option>
+          </select>
+        </div>
+
+        <fieldset class="grupo campo-largo">
+          <legend class="rotulo">Urgência</legend>
+          <div class="segmentado">
+            <label><input type="radio" name="urgencia" value="" checked><span>Todas</span></label>
+            <label><input type="radio" name="urgencia" value="alta"><span>Hoje</span></label>
+            <label><input type="radio" name="urgencia" value="media"><span>Esta semana</span></label>
+            <label><input type="radio" name="urgencia" value="baixa"><span>Pode esperar</span></label>
+          </div>
+        </fieldset>
+      </form>
+
+      <section class="secao">
+        <h2 class="rotulo">Solicitações</h2>
+        <p id="mensagem-fila" class="aviso-erro" role="alert" hidden></p>
+        <p id="fila-vazia" class="texto-vazio" hidden>Nenhuma solicitação com esses filtros.</p>
+        <div id="tabela-fila" class="tabela-rolagem" hidden>
+          <table class="tabela tabela-fila">
+            <thead>
+              <tr>
+                <th class="rotulo" scope="col">Nº</th>
+                <th class="rotulo" scope="col">Assunto</th>
+                <th class="rotulo coluna-opcional" scope="col">Área</th>
+                <th class="rotulo" scope="col">Urgência</th>
+                <th class="rotulo" scope="col">Situação</th>
+                <th class="rotulo coluna-opcional" scope="col">Responsável</th>
+              </tr>
+            </thead>
+            <tbody id="linhas-fila"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <aside id="detalhe-caso" class="coluna-lateral painel-lateral">
+      <p id="detalhe-vazio" class="texto-vazio">Escolha uma solicitação na fila para ver o relato e o histórico.</p>
+
+      <div id="detalhe-conteudo" class="detalhe" hidden>
+        <div>
+          <p id="detalhe-numero" class="rotulo"></p>
+          <h2 id="detalhe-titulo" class="titulo-item"></h2>
+          <p id="detalhe-meta" class="texto-apoio"></p>
+        </div>
+
+        <ol id="detalhe-linha" class="linha-situacao" aria-label="Etapas do caso"></ol>
+
+        <dl class="lista-dados">
+          <div>
+            <dt class="rotulo">Cliente</dt>
+            <dd id="detalhe-cliente" class="texto-destaque"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Telefone</dt>
+            <dd id="detalhe-telefone"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Urgência</dt>
+            <dd id="detalhe-urgencia"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Situação</dt>
+            <dd id="detalhe-situacao"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Próximo passo</dt>
+            <dd id="detalhe-proximo" class="texto-destaque"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Responsável</dt>
+            <dd id="detalhe-responsavel" class="texto-destaque"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Relato do cliente</dt>
+            <dd id="detalhe-relato"></dd>
+          </div>
+          <div>
+            <dt class="rotulo">Histórico</dt>
+            <dd><ul id="detalhe-historico" class="historico"></ul></dd>
+          </div>
+        </dl>
+
+        <form id="form-status" class="formulario form-status">
+          <div>
+            <h3 class="rotulo">Atualizar atendimento</h3>
+            <p id="aviso-responsavel" class="texto-apoio"></p>
+          </div>
+
+          <div class="campo">
+            <label for="campo-status" class="rotulo">Nova situação</label>
+            <select id="campo-status">
+              <option value="aberta">Aberta</option>
+              <option value="em_analise">Em análise</option>
+              <option value="aguardando_cliente">Aguardando cliente</option>
+              <option value="agendada">Agendada</option>
+              <option value="encerrada">Encerrada</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="campo-proximo" class="rotulo">Próximo passo</label>
+            <input type="text" id="campo-proximo" maxlength="255" placeholder="O que o cliente ou a equipe faz agora">
+          </div>
+
+          <div class="campo">
+            <label for="campo-observacao" class="rotulo">Observação para o histórico</label>
+            <textarea id="campo-observacao" maxlength="255" placeholder="O cliente também lê esta observação"></textarea>
+          </div>
+
+          <p id="mensagem-status" class="aviso-erro" role="alert" hidden></p>
+          <p id="sucesso-status" class="aviso-ok" role="status" hidden></p>
+
+          <button type="submit" id="botao-status" class="botao-principal">Assumir e salvar</button>
+        </form>
+        <section class="conversa">
+          <h3 class="rotulo">Conversa com o cliente</h3>
+          <ul id="chat-mensagens" class="mensagens" aria-live="polite"></ul>
+          <form id="form-chat" class="form-chat">
+            <div class="campo">
+              <label for="campo-chat" class="rotulo">Sua mensagem</label>
+              <textarea id="campo-chat" maxlength="1000" required placeholder="Escreva para o cliente"></textarea>
+            </div>
+            <p id="mensagem-chat" class="aviso-erro" role="alert" hidden></p>
+            <button type="submit" id="botao-chat" class="botao">Enviar</button>
+          </form>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="../javascript/painel.js"></script>
+</body>
+</html>
